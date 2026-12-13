@@ -10,37 +10,33 @@
 //  codigo en vez de escribir numeros (ej: ITEM_SALTENA, ENEMIGO_EXAMEN_FINAL).
 // ============================================================
 
-enum IdHabilidad {
-    HAB_GRITO_CHOLITA = 1,
-    HAB_CHALLA,
-    HAB_SOROCHE,
-    HAB_BOCINAZO
-};
+// Habilidades
+const int HAB_GRITO_CHOLITA = 1;
+const int HAB_CHALLA        = 2;
+const int HAB_SOROCHE       = 3;
+const int HAB_BOCINAZO      = 4;
 
-enum IdItem {
-    ITEM_SALTENA = 1,
-    ITEM_API_CON_PASTEL,
-    ITEM_MATE_DE_COCA,
-    ITEM_SANDWICH_DE_CHOLA
-};
+// Items
+const int ITEM_SALTENA           = 1;
+const int ITEM_API_CON_PASTEL    = 2;
+const int ITEM_MATE_DE_COCA      = 3;
+const int ITEM_SANDWICH_DE_CHOLA = 4;
 
-enum IdEnemigo {
-    ENEMIGO_PERRO = 1,
-    ENEMIGO_MINIBUSERO,
-    ENEMIGO_COBRADOR,
-    ENEMIGO_BLOQUEO,
-    ENEMIGO_KHARISIRI,          // jefe intermedio
-    ENEMIGO_EXAMEN_FINAL        // jefe final
-};
+// Enemigos
+const int ENEMIGO_PERRO        = 1;
+const int ENEMIGO_MINIBUSERO   = 2;
+const int ENEMIGO_COBRADOR     = 3;
+const int ENEMIGO_BLOQUEO      = 4;
+const int ENEMIGO_KHARISIRI    = 5;     // jefe intermedio
+const int ENEMIGO_EXAMEN_FINAL = 6;     // jefe final
 
-enum IdLugar {
-    LUGAR_PLAZA_MURILLO = 1,    // aqui empieza toda partida nueva
-    LUGAR_MERCADO_LANZA,
-    LUGAR_TELEFERICO,
-    LUGAR_VALLE_LUNA,
-    LUGAR_MINA_TIO,
-    LUGAR_UCB                   // destino final
-};
+// Lugares
+const int LUGAR_PLAZA_MURILLO = 1;      // aqui empieza toda partida nueva
+const int LUGAR_MERCADO_LANZA = 2;
+const int LUGAR_TELEFERICO    = 3;
+const int LUGAR_VALLE_LUNA    = 4;
+const int LUGAR_MINA_TIO      = 5;
+const int LUGAR_UCB           = 6;      // destino final
 
 // Carga habilidades, items, enemigos, lugares y NPCs por defecto.
 // Si ya estan cargados no hace nada, asi que se puede llamar siempre al iniciar el programa.
@@ -49,6 +45,6 @@ void cargarDatosIniciales();
 
 // Crea un slot nuevo: la partida en la Plaza Murillo con 20 monedas, los 3 heroes
 // y un inventario inicial. Devuelve el id de la partida (-1 si fallo).
-int crearNuevaPartida(const char* nombreJugador);
+int crearNuevaPartida(const char nombreJugador[]);
 
 #endif
