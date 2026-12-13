@@ -1,0 +1,15 @@
+# Ejecutables y compilados
+*.exe
+*.o
+*.out
+*.obj
+
+# Archivos binarios del juego (cada quien genera los suyos)
+*.dat
+
+# Log y recibos generados al jugar
+log.txt
+recibo*.txt
+
+# Configuracion personal de VS Code
+.vscode/

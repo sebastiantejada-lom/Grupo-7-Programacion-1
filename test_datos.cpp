@@ -13,6 +13,7 @@
 #include "archivos.h"
 #include "datos_iniciales.h"
 
+
 using namespace std;
 
 int bien = 0;
