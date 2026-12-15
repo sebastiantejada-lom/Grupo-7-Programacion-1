@@ -2,6 +2,7 @@
 #include "archivos.h"
 #include "inventario.h"
 #include "utils.h"
+#include "log.h"
 #include <iostream>
 #include <cstring>
 using namespace std;
@@ -42,24 +43,48 @@ void mostrarEnemigo(Enemigo e) {
          << ", DEF " << e.defensa << endl;
 }
 
-// 3. Enemigos del mas fuerte al mas debil (BURBUJA)
+static int contarDerrotasEnemigo(const char nombreEnemigo[]) {
+    int derrotas = 0;
+    char linea[512];
+    char patron[80];
+    snprintf(patron, sizeof(patron), "] GANO -> %s (", nombreEnemigo);
+
+    for (int idx = 0; leerLineaLog(idx, linea, sizeof(linea)); idx++) {
+        if (strstr(linea, patron) != NULL) {
+            derrotas++;
+        }
+    }
+    return derrotas;
+}
+// 3. Enemigos ordenados por MAS DERROTADOS (BURBUJA)
 void reporteBestiario() {
     Enemigo lista[MAX_REGISTROS];
+    int derrotas[MAX_REGISTROS];
     int n = listarEnemigos(lista, MAX_REGISTROS);
+
+    for (int i = 0; i < n; i++) {
+        derrotas[i] = contarDerrotasEnemigo(lista[i].nombre);
+    }
 
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - 1 - i; j++) {
-            if (lista[j].hp < lista[j + 1].hp) {
-                Enemigo aux = lista[j];
+            if (derrotas[j] < derrotas[j + 1]) {
+                Enemigo auxE = lista[j];
                 lista[j] = lista[j + 1];
-                lista[j + 1] = aux;
+                lista[j + 1] = auxE;
+
+                int auxD = derrotas[j];
+                derrotas[j] = derrotas[j + 1];
+                derrotas[j + 1] = auxD;
             }
         }
     }
 
-    cout << "\n=== BESTIARIO ===" << endl;
+    cout << "\n=== BESTIARIO (POR MAS DERROTADOS) ===" << endl;
     for (int i = 0; i < n; i++) {
-        mostrarEnemigo(lista[i]);
+        cout << i + 1 << ". " << lista[i].nombre << " - Derrotados: " << derrotas[i]
+             << " (HP " << lista[i].hp << ", ATQ " << lista[i].ataque
+             << ", DEF " << lista[i].defensa << ")" << endl;
     }
 }
 
@@ -124,6 +149,125 @@ void reporteBuscarEnemigo() {
     }
     cout << "No se encontro." << endl;
 }
+// 6. Estadisticas de combate: promedio de turnos, danio y victorias vs derrotas
+void reporteEstadisticasCombate() {
+    int combatesCerrados = 0;
+    int sumaTurnos = 0;
+    int victorias = 0;
+    int derrotas = 0;
+    int huidas = 0;
+    int danioTotal = 0;
+    int golpesConDanio = 0;
+
+    char linea[512];
+    for (int idx = 0; leerLineaLog(idx, linea, sizeof(linea)); idx++) {
+        char* arrow = strstr(linea, "] ");
+        if (!arrow) continue;
+        arrow += 2; // apunta a "quien -> accion (numero)"
+
+        char* sep = strstr(arrow, " -> ");
+        if (!sep) continue;
+
+        char quien[128];
+        int lenQuien = (int)(sep - arrow);
+        if (lenQuien >= (int)sizeof(quien)) lenQuien = (int)sizeof(quien) - 1;
+        strncpy(quien, arrow, lenQuien);
+        quien[lenQuien] = '\0';
+
+        char* abrePar = strrchr(sep + 4, '(');
+        char* cierraPar = abrePar ? strrchr(abrePar, ')') : NULL;
+        if (!abrePar || !cierraPar || cierraPar <= abrePar + 1) continue;
+
+        int num = atoi(abrePar + 1);
+
+        if (strcmp(quien, "GANO") == 0) {
+            victorias++;
+            combatesCerrados++;
+            sumaTurnos += num;
+        } else if (strcmp(quien, "PERDIO") == 0) {
+            derrotas++;
+            combatesCerrados++;
+            sumaTurnos += num;
+        } else if (strcmp(quien, "HUYO") == 0) {
+            huidas++;
+            combatesCerrados++;
+            sumaTurnos += num;
+        } else if (strstr(sep + 4, "ataca") != NULL ||
+                   strstr(sep + 4, "Grito") != NULL ||
+                   strstr(sep + 4, "Bocinazo") != NULL) {
+            danioTotal += num;
+            golpesConDanio++;
+        }
+    }
+
+    double promTurnos = (combatesCerrados > 0) ? (double)sumaTurnos / combatesCerrados : 0.0;
+    double promDanio = (golpesConDanio > 0) ? (double)danioTotal / golpesConDanio : 0.0;
+
+    cout << "\n=== ESTADISTICAS DE COMBATE ===" << endl;
+    cout << "Victorias vs Derrotas: " << victorias << " V / " << derrotas << " D"
+         << " (Huidas: " << huidas << ")" << endl;
+    cout << "Promedio de turnos por combate: " << promTurnos << endl;
+    cout << "Danio total registrado: " << danioTotal
+         << " (Promedio por ataque/habilidad de danio: " << promDanio << ")" << endl;
+}
+
+// 7. Buscar partida por ID o por nombre
+void reporteBuscarPartida() {
+    Partida lista[MAX_REGISTROS];
+    int n = listarPartidas(lista, MAX_REGISTROS);
+    if (n == 0) {
+        cout << "\nNo hay partidas guardadas." << endl;
+        return;
+    }
+
+    cout << "\nBuscar partida por:\n1. ID\n2. Nombre" << endl;
+    int modo = leerEntero(1, 2);
+
+    if (modo == 1) {
+        cout << "Ingresa el ID de la partida:" << endl;
+        int idBuscado = leerEntero(1, 999999);
+        bool hallada = false;
+
+        for (int i = 0; i < n; i++) {
+            if (lista[i].id == idBuscado) {
+                Lugar l;
+                cout << "\nEncontrada -> ID " << lista[i].id
+                     << " | Jugador: " << lista[i].nombreJugador
+                     << " | Lugar: " << (leerLugar(lista[i].idLugarActual, l) ? l.nombre : "???")
+                     << " | Victorias: " << lista[i].combatesGanados
+                     << " | Monedas: " << lista[i].monedas
+                     << " | Pasos: " << lista[i].pasos << endl;
+                hallada = true;
+                break;
+            }
+        }
+        if (!hallada) cout << "No existe una partida activa con ID " << idBuscado << "." << endl;
+    } else {
+        char buscado[25];
+        char buscadoMin[25];
+        cout << "Ingresa el nombre (o parte del nombre):" << endl;
+        leerTexto(buscado, sizeof(buscado));
+        strcpy(buscadoMin, buscado);
+        aMinusculas(buscadoMin);
+
+        bool hallada = false;
+        for (int i = 0; i < n; i++) {
+            char nombreMin[25];
+            strcpy(nombreMin, lista[i].nombreJugador);
+            aMinusculas(nombreMin);
+            if (strstr(nombreMin, buscadoMin) != NULL) {
+                Lugar l;
+                cout << "ID " << lista[i].id
+                     << " | Jugador: " << lista[i].nombreJugador
+                     << " | Lugar: " << (leerLugar(lista[i].idLugarActual, l) ? l.nombre : "???")
+                     << " | Victorias: " << lista[i].combatesGanados
+                     << " | Monedas: " << lista[i].monedas << endl;
+                hallada = true;
+            }
+        }
+        if (!hallada) cout << "No se encontraron partidas con ese nombre." << endl;
+    }
+}
 
 void menuReportes(int idPartida) {
     int op;
@@ -131,16 +275,20 @@ void menuReportes(int idPartida) {
         cout << "\n=== REPORTES ===" << endl;
         cout << "1. Ranking" << endl;
         cout << "2. Mochila" << endl;
-        cout << "3. Bestiario" << endl;
+        cout << "3. Bestiario (mas derrotados)" << endl;
         cout << "4. Buscar item" << endl;
         cout << "5. Buscar enemigo" << endl;
+        cout << "6. Estadisticas de combate" << endl;
+        cout << "7. Buscar partida (ID o nombre)" << endl;
         cout << "0. Volver" << endl;
-        op = leerEntero(0, 5);
+        op = leerEntero(0, 7);
 
         if (op == 1) reporteRanking();
         else if (op == 2) reporteInventario(idPartida);
         else if (op == 3) reporteBestiario();
         else if (op == 4) reporteBuscarItem();
         else if (op == 5) reporteBuscarEnemigo();
+        else if (op == 6) reporteEstadisticasCombate();
+        else if (op == 7) reporteBuscarPartida();
     } while (op != 0);
 }

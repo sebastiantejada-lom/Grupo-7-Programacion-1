@@ -119,10 +119,21 @@ void equipar(Item it, Personaje grupo[], int cantidadGrupo) {
     actualizarPersonaje(grupo[quien]);
 }
 
-// Agrega la compra al final de recibos.txt
+// Crea un archivo individual por cada compra: recibo_<jugador>_<contador>.txt
 void escribirRecibo(Partida p, LineaInventario carrito[], int n) {
     Fecha f = fechaActual();
-    ofstream out("recibos.txt", ios::app);
+    char nombreArchivo[100];
+    int correlativo = 1;
+
+    while (true) {
+        snprintf(nombreArchivo, sizeof(nombreArchivo), "recibo_%s_%02d.txt",
+                 p.nombreJugador, correlativo);
+        ifstream prueba(nombreArchivo);
+        if (!prueba.good()) break; // usa el primer nombre disponible
+        correlativo++;
+    }
+
+    ofstream out(nombreArchivo);
     out << "===== TIENDA DONA REMEDIOS =====" << endl;
     out << "Fecha: " << f.dia << "/" << f.mes << "/" << f.anio << endl;
     out << "Cliente: " << p.nombreJugador << endl;
@@ -163,8 +174,8 @@ bool pagar(Partida& p, Personaje grupo[], int cantidadGrupo, LineaInventario car
         }
     }
 
-    escribirRecibo(p, carrito, n);
-    cout << "Gracias caserito! Tu recibo esta en recibos.txt" << endl;
+   escribirRecibo(p, carrito, n);
+    cout << "Gracias caserito! Se genero un recibo individual para esta compra." << endl;
     return true;
 }
 
