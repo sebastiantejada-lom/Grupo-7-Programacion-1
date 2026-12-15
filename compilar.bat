@@ -1,0 +1,1 @@
+g++ -Wall -o juego main.cpp menu.cpp mundo.cpp editor.cpp combate.cpp log.cpp tienda.cpp inventario.cpp reportes.cpp utils.cpp archivos.cpp datos_iniciales.cpp
