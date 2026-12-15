@@ -27,7 +27,7 @@ int listarVecinos(const Mapa& m, int idLugar, int vecinos[]);
 
 int elegirDestino(const Mapa& m, int idActual);
 
-void agregarItem(int idPartida, int idItem, int cantidad);
+
 
 bool guardarJuego(Partida& p, Personaje grupo[], int cantidad);
 

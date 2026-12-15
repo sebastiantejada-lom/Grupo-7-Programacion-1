@@ -4,6 +4,7 @@
 #include "datos_iniciales.h"
 #include "log.h"
 #include "menu.h"
+#include "inventario.h"
 
 #include <iostream>
 #include <fstream>
@@ -124,16 +125,7 @@ int elegirDestino(const Mapa& m, int idActual) {
 
 
 
-void agregarItem(int idPartida, int idItem, int cantidad) {
-    Inventario inv;
-    if (!leerInventario(idPartida, idItem, inv)) {
-        inv.idPartida = idPartida;
-        inv.idItem = idItem;
-        inv.cantidad = 0;
-    }
-    inv.cantidad += cantidad;
-    guardarInventario(inv);
-}
+
 
 bool guardarJuego(Partida& p, Personaje grupo[], int cantidad) {
     time_t ahora = time(0);

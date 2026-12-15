@@ -16,7 +16,26 @@ using namespace std;
 static void registrar(const char accion[], int id) {
     escribirLogAccion("editor", accion, id);
 }
+// Si el registro ya existe lo actualiza, si es nuevo lo crea
+static bool guardarEnemigo(Enemigo& e) {
+    if (e.id >= 1 && e.id <= contarRegistros(ARCH_ENEMIGOS, sizeof(Enemigo))) return actualizarEnemigo(e);
+    return crearEnemigo(e) != -1;
+}
 
+static bool guardarItem(Item& it) {
+    if (it.id >= 1 && it.id <= contarRegistros(ARCH_ITEMS, sizeof(Item))) return actualizarItem(it);
+    return crearItem(it) != -1;
+}
+
+static bool guardarLugar(Lugar& l) {
+    if (l.id >= 1 && l.id <= contarRegistros(ARCH_LUGARES, sizeof(Lugar))) return actualizarLugar(l);
+    return crearLugar(l) != -1;
+}
+
+static bool guardarNPC(NPC& n) {
+    if (n.id >= 1 && n.id <= contarRegistros(ARCH_NPCS, sizeof(NPC))) return actualizarNPC(n);
+    return crearNPC(n) != -1;
+}
 
 static int pedirEntero(const char mensaje[], int actual, int minimo, int maximo) {
     char buf[100];

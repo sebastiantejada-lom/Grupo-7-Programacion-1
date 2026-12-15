@@ -16,10 +16,6 @@ using namespace std;
 const int TAM_GRUPO = 3;
 
 
-const int INI_HAB_GRITO    = 1;   
-const int INI_HAB_CHALLA   = 2;   
-const int INI_HAB_SOROCHE  = 3;   
-const int INI_HAB_BOCINAZO = 4;   
 
 
 
@@ -80,31 +76,8 @@ static int lugarInicial() {
     return primero;
 }
 
-static void armarHeroe(Personaje& h, int idPartida, const char nombre[], int hp, int pp,
-                       int ataque, int defensa, int velocidad, int hab1, int hab2) {
-    memset(&h, 0, sizeof(Personaje));
-    h.id = SIN_ID;                       
-    h.idPartida = idPartida;
-    strcpy(h.nombre, nombre);
-    h.nivel = 1;
-    h.exp = 0;
-    h.hp = hp;  h.hpMax = hp;
-    h.pp = pp;  h.ppMax = pp;
-    h.ataque = ataque;
-    h.defensa = defensa;
-    h.velocidad = velocidad;
-    for (int k = 0; k < 4; k++) h.idHabilidades[k] = SIN_ID;
-    h.idHabilidades[0] = hab1;
-    h.idHabilidades[1] = hab2;
-    h.activo = true;
-}
 
-static void crearGrupoInicial(int idPartida, Personaje grupo[]) {
-   
-    armarHeroe(grupo[0], idPartida, "Estudiante", 40, 15, 8, 5, 8, INI_HAB_BOCINAZO, INI_HAB_SOROCHE);
-    armarHeroe(grupo[1], idPartida, "Cholita",    45, 10, 12, 4, 6, INI_HAB_GRITO, SIN_ID);
-    armarHeroe(grupo[2], idPartida, "Ekeko",      35, 25, 5, 4, 7, INI_HAB_CHALLA, INI_HAB_SOROCHE);
-}
+
 
 
 static bool elegirPartida(const char titulo[], Partida& elegida) {
@@ -270,7 +243,7 @@ static void jugar(Partida& p, Personaje grupo[], int cantidad) {
         } else if (op == 2) {
             estado = viajar(mapa, p, grupo, cantidad);
         } else if (op == 3) {
-            if (l.tieneTienda) abrirTienda(p);
+            if (l.tieneTienda) abrirTienda(p, grupo, cantidad);
             else cout << "Aqui no hay tienda." << endl;
         } else if (op == 4) {
             mostrarGrupo(p, grupo, cantidad);
@@ -306,29 +279,19 @@ static void nuevaPartida() {
     cout << "Empezar la aventura como " << nombre << "?  1. Si  0. No" << endl;
     if (pedirOpcion(0, 1, 0) == 0) return;
 
-    Partida p;
-    memset(&p, 0, sizeof(Partida));
-    p.id = SIN_ID;                       
-    strcpy(p.nombreJugador, nombre);
-    p.idLugarActual = inicio;
-    p.monedas = 20;
-    p.activo = true;
-
-    if (!crearPartida(p)) {
+    int id = crearNuevaPartida(nombre);     // de datos_iniciales: partida, heroes e inventario
+    if (id == -1) {
         cout << "No se pudo crear la partida." << endl;
         return;
     }
 
+    Partida p;
     Personaje grupo[TAM_GRUPO];
-    crearGrupoInicial(p.id, grupo);
-    for (int i = 0; i < TAM_GRUPO; i++) crearPersonaje(grupo[i]);   // asigna el id de cada uno
-
-    agregarItem(p.id, ITEM_SALTENA, 2);     // regalo de bienvenida
-    guardarJuego(p, grupo, TAM_GRUPO);
+    int cantidad = cargarProgreso(id, p, grupo, TAM_GRUPO);
     registrar(p.nombreJugador, "nueva partida", p.id);
 
     cout << "\nEs el dia del examen final. Hay que llegar a la UCB!" << endl;
-    jugar(p, grupo, TAM_GRUPO);
+    jugar(p, grupo, cantidad);
 }
 
 static void cargarPartida() {
@@ -379,7 +342,7 @@ void menuPrincipal() {
         if (op == 1) nuevaPartida();
         else if (op == 2) cargarPartida();
         else if (op == 3) borrarPartidaMenu();
-        else if (op == 4) menuReportes();
+        else if (op == 4) menuReportes(SIN_ID);
         else if (op == 5) menuEditor();
     } while (op != 0);
 
