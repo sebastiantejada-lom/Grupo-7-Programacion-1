@@ -1,11 +1,11 @@
 #include "datos_iniciales.h"
 #include "archivos.h"
 
-// ============================================================
+
 //  Ayudantes: cada uno crea UN registro y lo guarda.
 //  Como los ids se asignan solos, el ORDEN en que se crean importa:
 //  tiene que coincidir con las constantes de datos_iniciales.h.
-// ============================================================
+
 
 void agregarHabilidadInicial(const char nombre[], int costoPP, int poder, const char tipo[]) {
     Habilidad h;

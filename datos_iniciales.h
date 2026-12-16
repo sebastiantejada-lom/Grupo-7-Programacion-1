@@ -1,14 +1,11 @@
 #ifndef DATOS_INICIALES_H
 #define DATOS_INICIALES_H
 
-// ============================================================
-//  datos_iniciales.h  (Persona A)
+//  datos_iniciales.h 
 //  El mundo por defecto y la creacion de partidas nuevas.
 //
 //  Los ids se asignan solos en el orden en que se crean (1, 2, 3...),
-//  asi que en el mundo por defecto siempre son estos. Usenlos en el
-//  codigo en vez de escribir numeros (ej: ITEM_SALTENA, ENEMIGO_EXAMEN_FINAL).
-// ============================================================
+//  asi que en el mundo por defecto siempre son estos. 
 
 // Habilidades
 const int HAB_GRITO_CHOLITA = 1;

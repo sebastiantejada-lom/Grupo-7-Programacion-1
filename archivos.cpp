@@ -5,11 +5,7 @@
 
 using namespace std;
 
-// ============================================================
-//  PARTE 1: funciones de apoyo (sirven para TODAS las structs)
-//  El registro numero 'pos' empieza en el byte  pos * tamano.
-//  'dato' es la struct vista como bytes: se llama con (char*)&miStruct
-// ============================================================
+
 
 // Cuantos registros hay = bytes del archivo / bytes de cada registro
 int contarRegistros(const char archivo[], int tamano) {
@@ -43,9 +39,8 @@ bool escribirRegistro(const char archivo[], int pos, char dato[], int tamano) {
     return true;
 }
 
-// ============================================================
-//  PARTE 2: utilidades
-// ============================================================
+// utilidades
+
 
 void copiarTexto(char destino[], int tam, const char origen[]) {
     int i = 0;
@@ -71,11 +66,6 @@ Fecha fechaActual() {
     return f;
 }
 
-// ============================================================
-//  PARTE 3: CRUD de cada struct
-//  Todas son iguales: solo cambia el archivo y el tipo.
-//  Si entiendes Item, entiendes todas.
-// ============================================================
 
 // ---------- Item ----------
 int crearItem(Item& it) {
@@ -385,11 +375,7 @@ int listarPartidas(Partida lista[], int maximo) {
     return cantidad;
 }
 
-// ============================================================
-//  PARTE 4: Inventario
-//  No tiene id, asi que se busca recorriendo el archivo.
-//  "Borrar" = dejar la cantidad en 0.
-// ============================================================
+// INVENTARIO
 
 // Devuelve en que posicion esta el registro (idPartida, idItem), o -1 si no esta
 int posicionInventarioEnArchivo(int idPartida, int idItem) {
@@ -443,11 +429,7 @@ void borrarInventarioDePartida(int idPartida) {
         }
     }
 }
-
-// ============================================================
-//  PARTE 5: guardar y cargar una partida completa
-// ============================================================
-
+//GUARDAR Y CARGAR
 bool guardarProgreso(Partida& p, Personaje grupo[], int cantidad) {
     p.ultimoGuardado = fechaActual();
     bool ok = actualizarPartida(p);

@@ -1,16 +1,7 @@
 #ifndef ESTRUCTURAS_H
 #define ESTRUCTURAS_H
 
-// ============================================================
-//  estructuras.h  -  EL CONTRATO DEL PROYECTO
-//  Las 9 estructuras de "Rumbo a la U". Todos los modulos incluyen
-//  este archivo, asi que NO se modifica sin avisar al grupo.
-//
-//  Se usan arreglos char[] para los textos porque estas structs
-//  se guardan tal cual (bytes crudos) en los archivos binarios.
-//  Si cambias un campo, los .dat viejos quedan incompatibles:
-//  hay que borrarlos y volver a generarlos.
-// ============================================================
+
 
 // Valor para "no apunta a nada": ranuras de habilidad vacias,
 // enemigo sin drop, NPC que no regala nada, hueco en idEnemigos[].

@@ -3,26 +3,7 @@
 
 #include "estructuras.h"
 
-// ============================================================
-//  archivos.h  -  CRUD en archivos binarios (Persona A)
-//
-//  IDEA CLAVE: el id de cada registro empieza en 1 y sube de uno en uno.
-//  Como NUNCA se borra nada del archivo (solo se pone activo = false),
-//  el registro con id N siempre esta en la posicion N-1 del archivo.
-//
-//  Para cada struct hay 5 funciones:
-//    crearX(x)            asigna x.id solo, lo guarda y devuelve el id (-1 si falla)
-//    leerX(id, x)         true si existe y esta activo
-//    actualizarX(x)       guarda los cambios de x (usa x.id para saber cual)
-//    borrarX(id)          borrado logico: activo = false
-//    listarX(lista, max)  llena el arreglo con los registros activos y
-//                         devuelve CUANTOS puso (nunca mas de 'max')
-//
-//  Para listar se declara un arreglo y se pasa con su tamano:
-//      Item lista[MAX_REGISTROS];
-//      int cantidad = listarItems(lista, MAX_REGISTROS);
-//      for (int i = 0; i < cantidad; i++) { ... lista[i] ... }
-// ============================================================
+
 
 const int MAX_REGISTROS = 200;      // tamano para los arreglos de los listar
 
