@@ -13,31 +13,31 @@ using namespace std;
 
 
 
-static void registrar(const char accion[], int id) {
+void registrarEditor(const char accion[], int id) {
     escribirLogAccion("editor", accion, id);
 }
 // Si el registro ya existe lo actualiza, si es nuevo lo crea
-static bool guardarEnemigo(Enemigo& e) {
+bool guardarEnemigoEditor(Enemigo& e) {
     if (e.id >= 1 && e.id <= contarRegistros(ARCH_ENEMIGOS, sizeof(Enemigo))) return actualizarEnemigo(e);
     return crearEnemigo(e) != -1;
 }
 
-static bool guardarItem(Item& it) {
+bool guardarItemEditor(Item& it) {
     if (it.id >= 1 && it.id <= contarRegistros(ARCH_ITEMS, sizeof(Item))) return actualizarItem(it);
     return crearItem(it) != -1;
 }
 
-static bool guardarLugar(Lugar& l) {
+bool guardarLugarEditor(Lugar& l) {
     if (l.id >= 1 && l.id <= contarRegistros(ARCH_LUGARES, sizeof(Lugar))) return actualizarLugar(l);
     return crearLugar(l) != -1;
 }
 
-static bool guardarNPC(NPC& n) {
+bool guardarNPCEditor(NPC& n) {
     if (n.id >= 1 && n.id <= contarRegistros(ARCH_NPCS, sizeof(NPC))) return actualizarNPC(n);
     return crearNPC(n) != -1;
 }
 
-static int pedirEntero(const char mensaje[], int actual, int minimo, int maximo) {
+int pedirEnteroEditor(const char mensaje[], int actual, int minimo, int maximo) {
     char buf[100];
     while (true) {
         cout << mensaje << " [" << actual << "]: ";
@@ -63,7 +63,7 @@ static int pedirEntero(const char mensaje[], int actual, int minimo, int maximo)
 }
 
 
-static void pedirTexto(const char mensaje[], char destino[], int tam) {
+void pedirTextoEditor(const char mensaje[], char destino[], int tam) {
     char buf[256];
     while (true) {
         cout << mensaje;
@@ -89,15 +89,15 @@ static void pedirTexto(const char mensaje[], char destino[], int tam) {
     }
 }
 
-static bool confirmar(const char pregunta[]) {
+bool confirmarEditor(const char pregunta[]) {
     cout << pregunta << "  1. Si  0. No" << endl;
     return pedirOpcion(0, 1, 0) == 1;
 }
 
 
-static int pedirIdItem(const char mensaje[], int actual) {
+int pedirIdItemEditor(const char mensaje[], int actual) {
     while (true) {
-        int id = pedirEntero(mensaje, actual, SIN_ID, 99999);
+        int id = pedirEnteroEditor(mensaje, actual, SIN_ID, 99999);
         Item it;
         if (id == SIN_ID || leerItem(id, it)) return id;
         cout << "No existe un item con ese id." << endl;
@@ -105,9 +105,9 @@ static int pedirIdItem(const char mensaje[], int actual) {
     }
 }
 
-static int pedirIdEnemigo(const char mensaje[], int actual) {
+int pedirIdEnemigoEditor(const char mensaje[], int actual) {
     while (true) {
-        int id = pedirEntero(mensaje, actual, SIN_ID, 99999);
+        int id = pedirEnteroEditor(mensaje, actual, SIN_ID, 99999);
         Enemigo e;
         if (id == SIN_ID || leerEnemigo(id, e)) return id;
         cout << "No existe un enemigo con ese id." << endl;
@@ -115,9 +115,9 @@ static int pedirIdEnemigo(const char mensaje[], int actual) {
     }
 }
 
-static int pedirIdLugar(const char mensaje[], int actual) {
+int pedirIdLugarEditor(const char mensaje[], int actual) {
     while (true) {
-        int id = pedirEntero(mensaje, actual, 0, MAX_LUGARES - 1);
+        int id = pedirEnteroEditor(mensaje, actual, 0, MAX_LUGARES - 1);
         Lugar l;
         if (leerLugar(id, l)) return id;
         cout << "No existe un lugar con ese id." << endl;
@@ -127,17 +127,17 @@ static int pedirIdLugar(const char mensaje[], int actual) {
 
 
 
-static void formularioEnemigo(Enemigo& e) {
-    pedirTexto("Nombre", e.nombre, 25);
-    e.hp = pedirEntero("HP", e.hp, 1, 9999);
-    e.ataque = pedirEntero("Ataque", e.ataque, 0, 999);
-    e.defensa = pedirEntero("Defensa", e.defensa, 0, 999);
-    e.expDa = pedirEntero("Exp que da", e.expDa, 0, 9999);
-    e.monedasDa = pedirEntero("Monedas que da", e.monedasDa, 0, 9999);
-    e.idItemDrop = pedirIdItem("Id del item que suelta (-1 = ninguno)", e.idItemDrop);
+void formularioEnemigoEditor(Enemigo& e) {
+    pedirTextoEditor("Nombre", e.nombre, 25);
+    e.hp = pedirEnteroEditor("HP", e.hp, 1, 9999);
+    e.ataque = pedirEnteroEditor("Ataque", e.ataque, 0, 999);
+    e.defensa = pedirEnteroEditor("Defensa", e.defensa, 0, 999);
+    e.expDa = pedirEnteroEditor("Exp que da", e.expDa, 0, 9999);
+    e.monedasDa = pedirEnteroEditor("Monedas que da", e.monedasDa, 0, 9999);
+    e.idItemDrop = pedirIdItemEditor("Id del item que suelta (-1 = ninguno)", e.idItemDrop);
 }
 
-static int listarEnemigosPantalla() {
+int listarEnemigosPantallaEditor() {
     Enemigo lista[MAX_REGISTROS];
     int n = listarEnemigos(lista, MAX_REGISTROS);
     cout << "\n" << left << setw(5) << "ID" << setw(26) << "Nombre" << setw(7) << "HP"
@@ -153,7 +153,7 @@ static int listarEnemigosPantalla() {
     return n;
 }
 
-static void crearEnemigo() {
+void crearEnemigoEditor() {
     Enemigo lista[MAX_REGISTROS];
     int n = listarEnemigos(lista, MAX_REGISTROS);
     int id = 1;
@@ -170,18 +170,18 @@ static void crearEnemigo() {
     e.activo = true;
 
     cout << "\nNuevo enemigo (id " << id << ")" << endl;
-    formularioEnemigo(e);
-    if (guardarEnemigo(e)) {
+    formularioEnemigoEditor(e);
+    if (guardarEnemigoEditor(e)) {
         cout << "Enemigo creado." << endl;
-        registrar("crea enemigo", e.id);
+        registrarEditor("crea enemigo", e.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void editarEnemigo() {
-    if (listarEnemigosPantalla() == 0) return;
-    int id = pedirEntero("Id a editar (-1 cancela)", -1, -1, 99999);
+void editarEnemigoEditor() {
+    if (listarEnemigosPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a editar (-1 cancela)", -1, -1, 99999);
     if (id == -1) return;
 
     Enemigo e;
@@ -190,18 +190,18 @@ static void editarEnemigo() {
         return;
     }
     cout << "(Enter deja el valor actual)" << endl;
-    formularioEnemigo(e);
-    if (guardarEnemigo(e)) {
+    formularioEnemigoEditor(e);
+    if (guardarEnemigoEditor(e)) {
         cout << "Enemigo actualizado." << endl;
-        registrar("edita enemigo", e.id);
+        registrarEditor("edita enemigo", e.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void borrarEnemigoEditor() {
-    if (listarEnemigosPantalla() == 0) return;
-    int id = pedirEntero("Id a borrar (-1 cancela)", -1, -1, 99999);
+void borrarEnemigoEditor() {
+    if (listarEnemigosPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a borrar (-1 cancela)", -1, -1, 99999);
     if (id == -1) return;
 
     Enemigo e;
@@ -209,47 +209,47 @@ static void borrarEnemigoEditor() {
         cout << "No existe ese enemigo." << endl;
         return;
     }
-    if (!confirmar("Seguro que quieres borrarlo?")) return;
+    if (!confirmarEditor("Seguro que quieres borrarlo?")) return;
     if (borrarEnemigo(id)) {
         cout << "Enemigo borrado." << endl;
-        registrar("borra enemigo", id);
+        registrarEditor("borra enemigo", id);
     } else {
         cout << "No se pudo borrar." << endl;
     }
 }
 
-static void menuEnemigos() {
+void menuEnemigosEditor() {
     int op;
     do {
         cout << "\n--- ENEMIGOS ---" << endl;
         cout << "1. Crear  2. Listar  3. Editar  4. Borrar  0. Volver" << endl;
         op = pedirOpcion(0, 4, 0);
-        if (op == 1) crearEnemigo();
-        else if (op == 2) listarEnemigosPantalla();
-        else if (op == 3) editarEnemigo();
+        if (op == 1) crearEnemigoEditor();
+        else if (op == 2) listarEnemigosPantallaEditor();
+        else if (op == 3) editarEnemigoEditor();
         else if (op == 4) borrarEnemigoEditor();
     } while (op != 0);
 }
 
 
 
-static void formularioItem(Item& it) {
-    pedirTexto("Nombre", it.nombre, 25);
+void formularioItemEditor(Item& it) {
+    pedirTextoEditor("Nombre", it.nombre, 25);
 
     int actual = 1;
     if (strcmp(it.efecto, "CURA_PP") == 0) actual = 2;
     if (strcmp(it.efecto, "BUFF") == 0) actual = 3;
     cout << "Efecto: 1. CURA_HP  2. CURA_PP  3. BUFF" << endl;
-    int e = pedirEntero("Efecto", actual, 1, 3);
+    int e = pedirEnteroEditor("Efecto", actual, 1, 3);
     if (e == 1) strcpy(it.efecto, "CURA_HP");
     else if (e == 2) strcpy(it.efecto, "CURA_PP");
     else strcpy(it.efecto, "BUFF");
 
-    it.valor = pedirEntero("Valor del efecto", it.valor, 0, 999);
-    it.precio = pedirEntero("Precio en monedas", it.precio, 0, 9999);
+    it.valor = pedirEnteroEditor("Valor del efecto", it.valor, 0, 999);
+    it.precio = pedirEnteroEditor("Precio en monedas", it.precio, 0, 9999);
 }
 
-static int listarItemsPantalla() {
+int listarItemsPantallaEditor() {
     Item lista[MAX_REGISTROS];
     int n = listarItems(lista, MAX_REGISTROS);
     cout << "\n" << left << setw(5) << "ID" << setw(26) << "Nombre" << setw(10) << "Efecto"
@@ -263,7 +263,7 @@ static int listarItemsPantalla() {
     return n;
 }
 
-static void crearItem() {
+void crearItemEditor() {
     Item lista[MAX_REGISTROS];
     int n = listarItems(lista, MAX_REGISTROS);
     int id = 1;
@@ -280,18 +280,18 @@ static void crearItem() {
     it.activo = true;
 
     cout << "\nNuevo item (id " << id << ")" << endl;
-    formularioItem(it);
-    if (guardarItem(it)) {
+    formularioItemEditor(it);
+    if (guardarItemEditor(it)) {
         cout << "Item creado." << endl;
-        registrar("crea item", it.id);
+        registrarEditor("crea item", it.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void editarItem() {
-    if (listarItemsPantalla() == 0) return;
-    int id = pedirEntero("Id a editar (-1 cancela)", -1, -1, 99999);
+void editarItemEditor() {
+    if (listarItemsPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a editar (-1 cancela)", -1, -1, 99999);
     if (id == -1) return;
 
     Item it;
@@ -300,18 +300,18 @@ static void editarItem() {
         return;
     }
     cout << "(Enter deja el valor actual)" << endl;
-    formularioItem(it);
-    if (guardarItem(it)) {
+    formularioItemEditor(it);
+    if (guardarItemEditor(it)) {
         cout << "Item actualizado." << endl;
-        registrar("edita item", it.id);
+        registrarEditor("edita item", it.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void borrarItemEditor() {
-    if (listarItemsPantalla() == 0) return;
-    int id = pedirEntero("Id a borrar (-1 cancela)", -1, -1, 99999);
+void borrarItemEditor() {
+    if (listarItemsPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a borrar (-1 cancela)", -1, -1, 99999);
     if (id == -1) return;
 
     Item it;
@@ -319,43 +319,43 @@ static void borrarItemEditor() {
         cout << "No existe ese item." << endl;
         return;
     }
-    if (!confirmar("Seguro que quieres borrarlo?")) return;
+    if (!confirmarEditor("Seguro que quieres borrarlo?")) return;
     if (borrarItem(id)) {
         cout << "Item borrado." << endl;
-        registrar("borra item", id);
+        registrarEditor("borra item", id);
     } else {
         cout << "No se pudo borrar." << endl;
     }
 }
 
-static void menuItems() {
+void menuItemsEditor() {
     int op;
     do {
         cout << "\n--- ITEMS ---" << endl;
         cout << "1. Crear  2. Listar  3. Editar  4. Borrar  0. Volver" << endl;
         op = pedirOpcion(0, 4, 0);
-        if (op == 1) crearItem();
-        else if (op == 2) listarItemsPantalla();
-        else if (op == 3) editarItem();
+        if (op == 1) crearItemEditor();
+        else if (op == 2) listarItemsPantallaEditor();
+        else if (op == 3) editarItemEditor();
         else if (op == 4) borrarItemEditor();
     } while (op != 0);
 }
 
 
 
-static void formularioLugar(Lugar& l) {
-    pedirTexto("Nombre", l.nombre, 30);
-    l.nivelPeligro = pedirEntero("Nivel de peligro (1-5)", l.nivelPeligro, 1, 5);
-    l.tieneTienda = pedirEntero("Tiene tienda? (1 = si, 0 = no)", l.tieneTienda ? 1 : 0, 0, 1) == 1;
+void formularioLugarEditor(Lugar& l) {
+    pedirTextoEditor("Nombre", l.nombre, 30);
+    l.nivelPeligro = pedirEnteroEditor("Nivel de peligro (1-5)", l.nivelPeligro, 1, 5);
+    l.tieneTienda = pedirEnteroEditor("Tiene tienda? (1 = si, 0 = no)", l.tieneTienda ? 1 : 0, 0, 1) == 1;
     for (int k = 0; k < 3; k++) {
         char msg[60];
         strcpy(msg, "Id del enemigo X (-1 = ninguno)");
         msg[15] = (char)('1' + k);         
-        l.idEnemigos[k] = pedirIdEnemigo(msg, l.idEnemigos[k]);
+        l.idEnemigos[k] = pedirIdEnemigoEditor(msg, l.idEnemigos[k]);
     }
 }
 
-static int listarLugaresPantalla() {
+int listarLugaresPantallaEditor() {
     Lugar lista[MAX_REGISTROS];
     int n = listarLugares(lista, MAX_REGISTROS);
     cout << "\n" << left << setw(5) << "ID" << setw(32) << "Nombre" << setw(9) << "Peligro"
@@ -370,7 +370,7 @@ static int listarLugaresPantalla() {
     return n;
 }
 
-static void crearLugar() {
+void crearLugarEditor() {
     Lugar lista[MAX_REGISTROS];
     int n = listarLugares(lista, MAX_REGISTROS);
     int id = 1;
@@ -390,18 +390,18 @@ static void crearLugar() {
     l.activo = true;
 
     cout << "\nNuevo lugar (id " << id << ")" << endl;
-    formularioLugar(l);
-    if (guardarLugar(l)) {
+    formularioLugarEditor(l);
+    if (guardarLugarEditor(l)) {
         cout << "Lugar creado. Conectalo a otros en \"Conexiones del mapa\"." << endl;
-        registrar("crea lugar", l.id);
+        registrarEditor("crea lugar", l.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void editarLugar() {
-    if (listarLugaresPantalla() == 0) return;
-    int id = pedirEntero("Id a editar (-1 cancela)", -1, -1, MAX_LUGARES - 1);
+void editarLugarEditor() {
+    if (listarLugaresPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a editar (-1 cancela)", -1, -1, MAX_LUGARES - 1);
     if (id == -1) return;
 
     Lugar l;
@@ -410,18 +410,18 @@ static void editarLugar() {
         return;
     }
     cout << "(Enter deja el valor actual)" << endl;
-    formularioLugar(l);
-    if (guardarLugar(l)) {
+    formularioLugarEditor(l);
+    if (guardarLugarEditor(l)) {
         cout << "Lugar actualizado." << endl;
-        registrar("edita lugar", l.id);
+        registrarEditor("edita lugar", l.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void borrarLugarEditor() {
-    if (listarLugaresPantalla() == 0) return;
-    int id = pedirEntero("Id a borrar (-1 cancela)", -1, -1, MAX_LUGARES - 1);
+void borrarLugarEditor() {
+    if (listarLugaresPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a borrar (-1 cancela)", -1, -1, MAX_LUGARES - 1);
     if (id == -1) return;
 
     Lugar l;
@@ -429,7 +429,7 @@ static void borrarLugarEditor() {
         cout << "No existe ese lugar." << endl;
         return;
     }
-    if (!confirmar("Seguro que quieres borrarlo?")) return;
+    if (!confirmarEditor("Seguro que quieres borrarlo?")) return;
     if (borrarLugar(id)) {
         
         Mapa m;
@@ -437,35 +437,35 @@ static void borrarLugarEditor() {
         for (int j = 0; j < MAX_LUGARES; j++) conectarLugares(m, id, j, false);
         guardarMapa(m);
         cout << "Lugar borrado." << endl;
-        registrar("borra lugar", id);
+        registrarEditor("borra lugar", id);
     } else {
         cout << "No se pudo borrar." << endl;
     }
 }
 
-static void menuLugares() {
+void menuLugaresEditor() {
     int op;
     do {
         cout << "\n--- LUGARES ---" << endl;
         cout << "1. Crear  2. Listar  3. Editar  4. Borrar  0. Volver" << endl;
         op = pedirOpcion(0, 4, 0);
-        if (op == 1) crearLugar();
-        else if (op == 2) listarLugaresPantalla();
-        else if (op == 3) editarLugar();
+        if (op == 1) crearLugarEditor();
+        else if (op == 2) listarLugaresPantallaEditor();
+        else if (op == 3) editarLugarEditor();
         else if (op == 4) borrarLugarEditor();
     } while (op != 0);
 }
 
 
 
-static void formularioNPC(NPC& npc) {
-    npc.idLugar = pedirIdLugar("Id del lugar donde vive", npc.idLugar);
-    pedirTexto("Nombre", npc.nombre, 25);
-    pedirTexto("Dialogo", npc.dialogo, 120);
-    npc.idItemRegalo = pedirIdItem("Id del item que regala (-1 = ninguno)", npc.idItemRegalo);
+void formularioNPCEditor(NPC& npc) {
+    npc.idLugar = pedirIdLugarEditor("Id del lugar donde vive", npc.idLugar);
+    pedirTextoEditor("Nombre", npc.nombre, 25);
+    pedirTextoEditor("Dialogo", npc.dialogo, 120);
+    npc.idItemRegalo = pedirIdItemEditor("Id del item que regala (-1 = ninguno)", npc.idItemRegalo);
 }
 
-static int listarNPCsPantalla() {
+int listarNPCsPantallaEditor() {
     NPC lista[MAX_REGISTROS];
     int n = listarNPCs(lista, MAX_REGISTROS);
     cout << "\n" << left << setw(5) << "ID" << setw(8) << "Lugar" << setw(26) << "Nombre"
@@ -479,7 +479,7 @@ static int listarNPCsPantalla() {
     return n;
 }
 
-static void crearNPC() {
+void crearNPCEditor() {
 
     Lugar lugares[MAX_REGISTROS];
     int nl = listarLugares(lugares, MAX_REGISTROS);
@@ -503,18 +503,18 @@ static void crearNPC() {
     npc.activo = true;
 
     cout << "\nNuevo NPC (id " << id << ")" << endl;
-    formularioNPC(npc);
-    if (guardarNPC(npc)) {
+    formularioNPCEditor(npc);
+    if (guardarNPCEditor(npc)) {
         cout << "NPC creado." << endl;
-        registrar("crea npc", npc.id);
+        registrarEditor("crea npc", npc.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void editarNPC() {
-    if (listarNPCsPantalla() == 0) return;
-    int id = pedirEntero("Id a editar (-1 cancela)", -1, -1, 99999);
+void editarNPCEditor() {
+    if (listarNPCsPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a editar (-1 cancela)", -1, -1, 99999);
     if (id == -1) return;
 
     NPC npc;
@@ -523,18 +523,18 @@ static void editarNPC() {
         return;
     }
     cout << "(Enter deja el valor actual)" << endl;
-    formularioNPC(npc);
-    if (guardarNPC(npc)) {
+    formularioNPCEditor(npc);
+    if (guardarNPCEditor(npc)) {
         cout << "NPC actualizado." << endl;
-        registrar("edita npc", npc.id);
+        registrarEditor("edita npc", npc.id);
     } else {
         cout << "No se pudo guardar." << endl;
     }
 }
 
-static void borrarNPCEditor() {
-    if (listarNPCsPantalla() == 0) return;
-    int id = pedirEntero("Id a borrar (-1 cancela)", -1, -1, 99999);
+void borrarNPCEditor() {
+    if (listarNPCsPantallaEditor() == 0) return;
+    int id = pedirEnteroEditor("Id a borrar (-1 cancela)", -1, -1, 99999);
     if (id == -1) return;
 
     NPC npc;
@@ -542,31 +542,31 @@ static void borrarNPCEditor() {
         cout << "No existe ese NPC." << endl;
         return;
     }
-    if (!confirmar("Seguro que quieres borrarlo?")) return;
+    if (!confirmarEditor("Seguro que quieres borrarlo?")) return;
     if (borrarNPC(id)) {
         cout << "NPC borrado." << endl;
-        registrar("borra npc", id);
+        registrarEditor("borra npc", id);
     } else {
         cout << "No se pudo borrar." << endl;
     }
 }
 
-static void menuNPCs() {
+void menuNPCsEditor() {
     int op;
     do {
         cout << "\n--- NPCs ---" << endl;
         cout << "1. Crear  2. Listar  3. Editar  4. Borrar  0. Volver" << endl;
         op = pedirOpcion(0, 4, 0);
-        if (op == 1) crearNPC();
-        else if (op == 2) listarNPCsPantalla();
-        else if (op == 3) editarNPC();
+        if (op == 1) crearNPCEditor();
+        else if (op == 2) listarNPCsPantallaEditor();
+        else if (op == 3) editarNPCEditor();
         else if (op == 4) borrarNPCEditor();
     } while (op != 0);
 }
 
 
 
-static void mostrarConexiones(const Mapa& m) {
+void mostrarConexionesEditor(const Mapa& m) {
     Lugar lugares[MAX_REGISTROS];
     int n = listarLugares(lugares, MAX_REGISTROS);
 
@@ -588,7 +588,7 @@ static void mostrarConexiones(const Mapa& m) {
 }
 
 
-static void mostrarMatriz(const Mapa& m) {
+void mostrarMatrizEditor(const Mapa& m) {
     Lugar lugares[MAX_REGISTROS];
     int total = listarLugares(lugares, MAX_REGISTROS);
 
@@ -612,29 +612,29 @@ static void mostrarMatriz(const Mapa& m) {
     }
 }
 
-static void menuConexiones() {
+void menuConexionesEditor() {
     Mapa m;
     cargarMapa(m);
 
     int op;
     do {
-        mostrarConexiones(m);
+        mostrarConexionesEditor(m);
         cout << "\n1. Conectar dos lugares  2. Desconectar  3. Ver matriz  0. Volver" << endl;
         op = pedirOpcion(0, 3, 0);
 
         if (op == 1 || op == 2) {
-            int a = pedirIdLugar("Id del primer lugar", 0);
-            int b = pedirIdLugar("Id del segundo lugar", 0);
+            int a = pedirIdLugarEditor("Id del primer lugar", 0);
+            int b = pedirIdLugarEditor("Id del segundo lugar", 0);
             if (a == b) {
                 cout << "Elige dos lugares distintos." << endl;
             } else {
                 conectarLugares(m, a, b, op == 1);
                 guardarMapa(m);
                 cout << (op == 1 ? "Calle creada." : "Calle cortada.") << endl;
-                registrar(op == 1 ? "conecta lugares" : "desconecta lugares", a);
+                registrarEditor(op == 1 ? "conecta lugares" : "desconecta lugares", a);
             }
         } else if (op == 3) {
-            mostrarMatriz(m);
+            mostrarMatrizEditor(m);
         }
     } while (op != 0);
 }
@@ -653,10 +653,10 @@ void menuEditor() {
         cout << "0. Volver" << endl;
         op = pedirOpcion(0, 5, 0);
 
-        if (op == 1) menuEnemigos();
-        else if (op == 2) menuItems();
-        else if (op == 3) menuLugares();
-        else if (op == 4) menuNPCs();
-        else if (op == 5) menuConexiones();
+        if (op == 1) menuEnemigosEditor();
+        else if (op == 2) menuItemsEditor();
+        else if (op == 3) menuLugaresEditor();
+        else if (op == 4) menuNPCsEditor();
+        else if (op == 5) menuConexionesEditor();
     } while (op != 0);
 }

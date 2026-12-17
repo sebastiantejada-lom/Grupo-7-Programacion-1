@@ -22,7 +22,6 @@ struct EstadoCombate {
     int bonusAtaque[MAX_GRUPO];     // mate de coca
 };
 
-// ---------- Ayudantes (static: solo se usan aqui) ----------
 
 int numeroAleatorioCombate(int minimo, int maximo) {
     return minimo + rand() % (maximo - minimo + 1);
@@ -80,7 +79,7 @@ void mostrarEstadoCombate(Personaje grupo[], int cantidad, const Enemigo& e, con
 }
 
 // Elige un heroe que siga en pie
-static int elegirHeroe(Personaje grupo[], int cantidad) {
+int elegirHeroeCombate(Personaje grupo[], int cantidad) {
     int t;
     do {
         cout << "A quien?" << endl;
@@ -159,7 +158,7 @@ bool usarHabilidadCombate(int i, Personaje grupo[], int cantidad, Enemigo& e, Es
     }
 
     if (strcmp(h.tipo, "CURA") == 0) {
-        int t = elegirHeroe(grupo, cantidad);
+        int t = elegirHeroeCombate(grupo, cantidad);
         grupo[i].pp -= h.costoPP;
         grupo[t].hp += h.poder;
         if (grupo[t].hp > grupo[t].hpMax) grupo[t].hp = grupo[t].hpMax;
@@ -210,7 +209,7 @@ bool usarItemCombate(int i, Partida& p, Personaje grupo[], int cantidad, EstadoC
         return false;
     }
 
-    int t = elegirHeroe(grupo, cantidad);
+    int t = elegirHeroeCombate(grupo, cantidad);
 
     if (strcmp(it.efecto, "CURA_HP") == 0) {
         grupo[t].hp += it.valor;
@@ -339,7 +338,7 @@ void ejecutarTurnoEnemigo(int cantidad, Personaje grupo[], const Enemigo& e, Est
 
 // ---------- Premios ----------
 
-static void darPremios(Partida& p, Personaje grupo[], int cantidad, const Enemigo& e) {
+void darPremiosCombate(Partida& p, Personaje grupo[], int cantidad, const Enemigo& e) {
     p.monedas += e.monedasDa;
     p.combatesGanados++;
     cout << "\nVictoria! +" << e.expDa << " exp, +" << e.monedasDa << " monedas." << endl;
@@ -412,7 +411,7 @@ int combatir(Partida& p, Personaje grupo[], int cantidad, int idEnemigo) {
         }
     }
 
-    if (resultado == COMBATE_GANO) darPremios(p, grupo, cantidad, e);
+    if (resultado == COMBATE_GANO) darPremiosCombate(p, grupo, cantidad, e);
     if (resultado == COMBATE_PERDIO) cout << "\nEl grupo cae... no llegaron al examen." << endl;
 
     // Los caidos se levantan con 1 de vida (si no perdieron)
