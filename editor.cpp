@@ -39,27 +39,32 @@ bool guardarNPCEditor(NPC& n) {
 
 int pedirEnteroEditor(const char mensaje[], int actual, int minimo, int maximo) {
     char buf[100];
-    while (true) {
+    int resultado = actual;
+    bool listo = false;
+    while (!listo) {
         cout << mensaje << " [" << actual << "]: ";
         buf[0] = '\0';
         cin.getline(buf, 100);
-        if (cin.eof()) return actual;
-        if (cin.fail()) {                  
+        if (cin.eof()) {
+            listo = true;
+        } else if (cin.fail()) {
             cin.clear();
             cin.ignore(1000, '\n');
             cout << "Valor invalido." << endl;
-            continue;
+        } else if (buf[0] == '\0') {
+            listo = true;
+        } else {
+            char* fin;
+            long v = strtol(buf, &fin, 10);
+            if (*fin != '\0' || v < minimo || v > maximo) {
+                cout << "Valor invalido (entre " << minimo << " y " << maximo << ")." << endl;
+            } else {
+                resultado = (int)v;
+                listo = true;
+            }
         }
-        if (buf[0] == '\0') return actual;
-
-        char* fin;
-        long v = strtol(buf, &fin, 10);
-        if (*fin != '\0' || v < minimo || v > maximo) {
-            cout << "Valor invalido (entre " << minimo << " y " << maximo << ")." << endl;
-            continue;
-        }
-        return (int)v;
     }
+    return resultado;
 }
 
 
@@ -99,33 +104,60 @@ bool confirmarEditor(const char pregunta[]) {
 
 
 int pedirIdItemEditor(const char mensaje[], int actual) {
-    while (true) {
-        int id = pedirEnteroEditor(mensaje, actual, SIN_ID, 99999);
+    int id;
+    bool listo = false;
+    while (!listo) {
+        id = pedirEnteroEditor(mensaje, actual, SIN_ID, 99999);
         Item it;
-        if (id == SIN_ID || leerItem(id, it)) return id;
-        cout << "No existe un item con ese id." << endl;
-        if (cin.eof()) return SIN_ID;
+        if (id == SIN_ID || leerItem(id, it)) {
+            listo = true;
+        } else {
+            cout << "No existe un item con ese id." << endl;
+            if (cin.eof()) {
+                id = SIN_ID;
+                listo = true;
+            }
+        }
     }
+    return id;
 }
 
 int pedirIdEnemigoEditor(const char mensaje[], int actual) {
-    while (true) {
-        int id = pedirEnteroEditor(mensaje, actual, SIN_ID, 99999);
+    int id;
+    bool listo = false;
+    while (!listo) {
+        id = pedirEnteroEditor(mensaje, actual, SIN_ID, 99999);
         Enemigo e;
-        if (id == SIN_ID || leerEnemigo(id, e)) return id;
-        cout << "No existe un enemigo con ese id." << endl;
-        if (cin.eof()) return SIN_ID;
+        if (id == SIN_ID || leerEnemigo(id, e)) {
+            listo = true;
+        } else {
+            cout << "No existe un enemigo con ese id." << endl;
+            if (cin.eof()) {
+                id = SIN_ID;
+                listo = true;
+            }
+        }
     }
+    return id;
 }
 
 int pedirIdLugarEditor(const char mensaje[], int actual) {
-    while (true) {
-        int id = pedirEnteroEditor(mensaje, actual, 0, MAX_LUGARES - 1);
+    int id;
+    bool listo = false;
+    while (!listo) {
+        id = pedirEnteroEditor(mensaje, actual, 0, MAX_LUGARES - 1);
         Lugar l;
-        if (leerLugar(id, l)) return id;
-        cout << "No existe un lugar con ese id." << endl;
-        if (cin.eof()) return actual;
+        if (leerLugar(id, l)) {
+            listo = true;
+        } else {
+            cout << "No existe un lugar con ese id." << endl;
+            if (cin.eof()) {
+                id = actual;
+                listo = true;
+            }
+        }
     }
+    return id;
 }
 
 
