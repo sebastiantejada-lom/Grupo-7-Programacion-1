@@ -14,22 +14,23 @@
 
 using namespace std;
 
-static const char ARCHIVO_MAPA[] = "mapa.dat";
+const char ARCHIVO_MAPA[] = "mapa.dat";
 
 
-static int numeroAleatorio(int minimo, int maximo) {
+int numeroAleatorioMundo(int minimo, int maximo) {
     return minimo + rand() % (maximo - minimo + 1);
 }
 
-static void registrar(const char quien[], const char accion[], int numero) {
+void registrarMundo(const char quien[], const char accion[], int numero) {
     escribirLogAccion(quien, accion, numero);
 }
 
 
 void conectarLugares(Mapa& m, int a, int b, bool conectar) {
-    if (a < 0 || a >= MAX_LUGARES || b < 0 || b >= MAX_LUGARES || a == b) return;
-    m.ady[a][b] = conectar;
-    m.ady[b][a] = conectar;
+    if (a >= 0 && a < MAX_LUGARES && b >= 0 && b < MAX_LUGARES && a != b) {
+        m.ady[a][b] = conectar;
+        m.ady[b][a] = conectar;
+    }
 }
 
 bool estanConectados(const Mapa& m, int a, int b) {
@@ -37,7 +38,7 @@ bool estanConectados(const Mapa& m, int a, int b) {
     return m.ady[a][b];
 }
 
-static int buscarLugarPorNombre(const char parte[]) {
+int buscarLugarPorNombre(const char parte[]) {
     for (int id = 0; id < MAX_LUGARES; id++) {
         Lugar l;
         if (leerLugar(id, l) && strstr(l.nombre, parte) != 0) return id;
@@ -45,7 +46,7 @@ static int buscarLugarPorNombre(const char parte[]) {
     return SIN_ID;
 }
 
-static int conectarPorNombre(Mapa& m, const char parteA[], const char parteB[]) {
+int conectarPorNombre(Mapa& m, const char parteA[], const char parteB[]) {
     int a = buscarLugarPorNombre(parteA);
     int b = buscarLugarPorNombre(parteB);
     if (a == SIN_ID || b == SIN_ID) return 0;
@@ -53,7 +54,7 @@ static int conectarPorNombre(Mapa& m, const char parteA[], const char parteB[]) 
     return 1;
 }
 
-static int mapaPorDefecto(Mapa& m) {
+int mapaPorDefecto(Mapa& m) {
     memset(&m, 0, sizeof(Mapa));
     int n = 0;
     n += conectarPorNombre(m, "Plaza", "Mercado");
@@ -68,19 +69,23 @@ static int mapaPorDefecto(Mapa& m) {
 
 void guardarMapa(const Mapa& m) {
     ofstream out(ARCHIVO_MAPA, ios::binary);
-    if (!out) return;
-    out.write(reinterpret_cast<const char*>(&m), sizeof(Mapa));
+    if (out) {
+        out.write(reinterpret_cast<const char*>(&m), sizeof(Mapa));
+    }
 }
 
 void cargarMapa(Mapa& m) {
     memset(&m, 0, sizeof(Mapa));
     ifstream in(ARCHIVO_MAPA, ios::binary);
+    bool cargado = false;
     if (in) {
         in.read(reinterpret_cast<char*>(&m), sizeof(Mapa));
-        if (in.gcount() == (streamsize)sizeof(Mapa)) return;
+        cargado = (in.gcount() == (streamsize)sizeof(Mapa));
     }
-    
-    if (mapaPorDefecto(m) > 0) guardarMapa(m);   
+
+    if (!cargado) {
+        if (mapaPorDefecto(m) > 0) guardarMapa(m);
+    }
 }
 
 int listarVecinos(const Mapa& m, int idLugar, int vecinos[]) {
@@ -137,7 +142,7 @@ bool guardarJuego(Partida& p, Personaje grupo[], int cantidad) {
 }
 
 
-static int elegirEnemigoDelLugar(const Lugar& l) {
+int elegirEnemigoDelLugar(const Lugar& l) {
     int validos[3];
     int n = 0;
     for (int k = 0; k < 3; k++) {
@@ -148,10 +153,10 @@ static int elegirEnemigoDelLugar(const Lugar& l) {
         }
     }
     if (n == 0) return SIN_ID;
-    return validos[numeroAleatorio(0, n - 1)];
+    return validos[numeroAleatorioMundo(0, n - 1)];
 }
 
-static int eventoEnemigo(Partida& p, Personaje grupo[], int cantidad, const Lugar& l) {
+int eventoEnemigo(Partida& p, Personaje grupo[], int cantidad, const Lugar& l) {
     int idEnemigo = elegirEnemigoDelLugar(l);
     if (idEnemigo == SIN_ID) {
         cout << "La calle esta tranquila. Nadie te molesta." << endl;
@@ -165,29 +170,29 @@ static int eventoEnemigo(Partida& p, Personaje grupo[], int cantidad, const Luga
     return JUEGO_SIGUE;
 }
 
-static void eventoTesoro(Partida& p, const Lugar& l) {
+void eventoTesoro(Partida& p, const Lugar& l) {
     int peligro = l.nivelPeligro;
     if (peligro < 1) peligro = 1;
 
     
     int n = 0;
     Item items[MAX_REGISTROS];
-    if (numeroAleatorio(1, 2) == 1) n = listarItems(items, MAX_REGISTROS);
+    if (numeroAleatorioMundo(1, 2) == 1) n = listarItems(items, MAX_REGISTROS);
 
     if (n > 0) {
-        Item it = items[numeroAleatorio(0, n - 1)];
+        Item it = items[numeroAleatorioMundo(0, n - 1)];
         agregarItem(p.id, it.id, 1);
         cout << "Encuentras algo tirado en la vereda: " << it.nombre << "!" << endl;
-        registrar(p.nombreJugador, "encuentra item", it.id);
+        registrarMundo(p.nombreJugador, "encuentra item", it.id);
     } else {
-        int monedas = numeroAleatorio(5, 15) + 5 * peligro;
+        int monedas = numeroAleatorioMundo(5, 15) + 5 * peligro;
         p.monedas += monedas;
         cout << "Encuentras un monedero olvidado: +" << monedas << " monedas." << endl;
-        registrar(p.nombreJugador, "encuentra monedas", monedas);
+        registrarMundo(p.nombreJugador, "encuentra monedas", monedas);
     }
 }
 
-static void eventoNPC(Partida& p, const Lugar& l) {
+void eventoNPC(Partida& p, const Lugar& l) {
     NPC todos[MAX_REGISTROS];
     int total = listarNPCs(todos, MAX_REGISTROS);
 
@@ -199,22 +204,21 @@ static void eventoNPC(Partida& p, const Lugar& l) {
             n++;
         }
     }
+
     if (n == 0) {
         cout << "No ves a nadie conocido por aqui." << endl;
-        return;
-    }
+    } else {
+        NPC npc = todos[aqui[numeroAleatorioMundo(0, n - 1)]];
+        cout << "\n" << npc.nombre << " te dice:" << endl;
+        cout << "  \"" << npc.dialogo << "\"" << endl;
+        registrarMundo(p.nombreJugador, "habla con", npc.id);
 
-    NPC npc = todos[aqui[numeroAleatorio(0, n - 1)]];
-    cout << "\n" << npc.nombre << " te dice:" << endl;
-    cout << "  \"" << npc.dialogo << "\"" << endl;
-    registrar(p.nombreJugador, "habla con", npc.id);
-
-    
-    if (npc.idItemRegalo != SIN_ID && numeroAleatorio(1, 3) == 1) {
-        Item it;
-        if (leerItem(npc.idItemRegalo, it)) {
-            agregarItem(p.id, it.id, 1);
-            cout << npc.nombre << " te regala: " << it.nombre << "!" << endl;
+        if (npc.idItemRegalo != SIN_ID && numeroAleatorioMundo(1, 3) == 1) {
+            Item it;
+            if (leerItem(npc.idItemRegalo, it)) {
+                agregarItem(p.id, it.id, 1);
+                cout << npc.nombre << " te regala: " << it.nombre << "!" << endl;
+            }
         }
     }
 }
@@ -236,7 +240,7 @@ int explorar(Partida& p, Personaje grupo[], int cantidad) {
     int limTesoro = limEnemigo + 15;
     int limNPC = limTesoro + 15;
 
-    int tirada = numeroAleatorio(1, 100);
+    int tirada = numeroAleatorioMundo(1, 100);
     int estado = JUEGO_SIGUE;
 
     if (tirada <= limEnemigo) {
@@ -266,7 +270,7 @@ int viajar(const Mapa& m, Partida& p, Personaje grupo[], int cantidad) {
 
     p.pasos++;
     cout << "\nCaminas hacia " << l.nombre << "..." << endl;
-    registrar(p.nombreJugador, "viaja a", destino);
+    registrarMundo(p.nombreJugador, "viaja a", destino);
 
     if (strstr(l.nombre, "UCB") != 0) {
         cout << "Llegas a la UCB... el Examen Final te espera!" << endl;

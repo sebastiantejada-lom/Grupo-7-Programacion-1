@@ -21,16 +21,26 @@ const int TAM_GRUPO = 3;
 
 int pedirOpcion(int minimo, int maximo, int alCerrar) {
     int n;
-    while (true) {
+    int resultado = alCerrar;
+    bool terminado = false;
+    while (!terminado) {
         cout << "> ";
         cin >> n;
         bool ok = !cin.fail();
-        if (!ok && cin.eof()) return alCerrar;
-        cin.clear();
-        cin.ignore(1000, '\n');
-        if (ok && n >= minimo && n <= maximo) return n;
-        cout << "Opcion invalida." << endl;
+        if (!ok && cin.eof()) {
+            terminado = true;
+        } else {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            if (ok && n >= minimo && n <= maximo) {
+                resultado = n;
+                terminado = true;
+            } else {
+                cout << "Opcion invalida." << endl;
+            }
+        }
     }
+    return resultado;
 }
 
 void leerTexto(const char mensaje[], char destino[], int tam) {
@@ -55,16 +65,16 @@ void pausar() {
 
 
 
-static void registrar(const char quien[], const char accion[], int numero) {
+void registrarMenu(const char quien[], const char accion[], int numero) {
     escribirLogAccion(quien, accion, numero);
 }
 
-static void mostrarFecha(const Fecha& f) {
+void mostrarFecha(const Fecha& f) {
     cout << setfill('0') << setw(2) << f.dia << "/" << setw(2) << f.mes << "/" << f.anio << setfill(' ');
 }
 
 
-static int lugarInicial() {
+int lugarInicial() {
     int primero = SIN_ID;
     for (int id = 0; id < MAX_LUGARES; id++) {
         Lugar l;
@@ -80,7 +90,7 @@ static int lugarInicial() {
 
 
 
-static bool elegirPartida(const char titulo[], Partida& elegida) {
+bool elegirPartida(const char titulo[], Partida& elegida) {
     Partida lista[MAX_REGISTROS];
     int n = listarPartidas(lista, MAX_REGISTROS);
     if (n == 0) {
@@ -106,47 +116,44 @@ static bool elegirPartida(const char titulo[], Partida& elegida) {
 }
 
 
-static void usarItemFuera(Personaje grupo[], int cantidad, Inventario inv[], int pos[], int m) {
+void usarItemFuera(Personaje grupo[], int cantidad, Inventario inv[], int pos[], int m) {
     if (m == 0) {
         cout << "No tienes items." << endl;
-        return;
-    }
+    } else {
+        cout << "Que item? (0 para volver)" << endl;
+        int op = pedirOpcion(0, m, 0);
 
-    cout << "Que item? (0 para volver)" << endl;
-    int op = pedirOpcion(0, m, 0);
-    if (op == 0) return;
+        if (op != 0) {
+            Inventario& fila = inv[pos[op - 1]];
+            Item it;
+            if (!leerItem(fila.idItem, it)) {
+                cout << "Item invalido." << endl;
+            } else if (strcmp(it.efecto, "BUFF") == 0) {
+                cout << it.nombre << " solo sirve durante un combate." << endl;
+            } else {
+                cout << "A quien?" << endl;
+                for (int i = 0; i < cantidad; i++) {
+                    cout << i + 1 << ". " << grupo[i].nombre << " (HP " << grupo[i].hp << "/" << grupo[i].hpMax
+                         << ", PP " << grupo[i].pp << "/" << grupo[i].ppMax << ")" << endl;
+                }
+                int t = pedirOpcion(1, cantidad, 1) - 1;
 
-    Inventario& fila = inv[pos[op - 1]];
-    Item it;
-    if (!leerItem(fila.idItem, it)) {
-        cout << "Item invalido." << endl;
-        return;
-    }
-    if (strcmp(it.efecto, "BUFF") == 0) {
-        cout << it.nombre << " solo sirve durante un combate." << endl;
-        return;
-    }
+                if (strcmp(it.efecto, "CURA_HP") == 0) {
+                    grupo[t].hp += it.valor;
+                    if (grupo[t].hp > grupo[t].hpMax) grupo[t].hp = grupo[t].hpMax;
+                    cout << grupo[t].nombre << " recupera vida con " << it.nombre << "." << endl;
+                } else if (strcmp(it.efecto, "CURA_PP") == 0) {
+                    grupo[t].pp += it.valor;
+                    if (grupo[t].pp > grupo[t].ppMax) grupo[t].pp = grupo[t].ppMax;
+                    cout << grupo[t].nombre << " recupera PP con " << it.nombre << "." << endl;
+                }
 
-    cout << "A quien?" << endl;
-    for (int i = 0; i < cantidad; i++) {
-        cout << i + 1 << ". " << grupo[i].nombre << " (HP " << grupo[i].hp << "/" << grupo[i].hpMax
-             << ", PP " << grupo[i].pp << "/" << grupo[i].ppMax << ")" << endl;
+                fila.cantidad--;
+                guardarInventario(fila);
+                registrarMenu(grupo[t].nombre, it.nombre, it.valor);
+            }
+        }
     }
-    int t = pedirOpcion(1, cantidad, 1) - 1;
-
-    if (strcmp(it.efecto, "CURA_HP") == 0) {
-        grupo[t].hp += it.valor;
-        if (grupo[t].hp > grupo[t].hpMax) grupo[t].hp = grupo[t].hpMax;
-        cout << grupo[t].nombre << " recupera vida con " << it.nombre << "." << endl;
-    } else if (strcmp(it.efecto, "CURA_PP") == 0) {
-        grupo[t].pp += it.valor;
-        if (grupo[t].pp > grupo[t].ppMax) grupo[t].pp = grupo[t].ppMax;
-        cout << grupo[t].nombre << " recupera PP con " << it.nombre << "." << endl;
-    }
-
-    fila.cantidad--;
-    guardarInventario(fila);
-    registrar(grupo[t].nombre, it.nombre, it.valor);
 }
 
 void mostrarGrupo(Partida& p, Personaje grupo[], int cantidad) {
@@ -195,7 +202,7 @@ void mostrarGrupo(Partida& p, Personaje grupo[], int cantidad) {
     }
 }
 
-static void pantallaFin(bool gano, const Partida& p) {
+void pantallaFin(bool gano, const Partida& p) {
     int puntaje = p.combatesGanados * 100 + p.monedas * 2 - p.pasos;
     if (gano) puntaje += 500;
     if (puntaje < 0) puntaje = 0;
@@ -211,12 +218,12 @@ static void pantallaFin(bool gano, const Partida& p) {
          << "   Monedas: " << p.monedas << endl;
     cout << "  Puntaje final: " << puntaje << endl;
     cout << "==============================" << endl;
-    registrar(p.nombreJugador, gano ? "fin: victoria, puntaje" : "fin: derrota, puntaje", puntaje);
+    registrarMenu(p.nombreJugador, gano ? "fin: victoria, puntaje" : "fin: derrota, puntaje", puntaje);
     pausar();
 }
 
 
-static void jugar(Partida& p, Personaje grupo[], int cantidad) {
+void jugar(Partida& p, Personaje grupo[], int cantidad) {
     Mapa mapa;
     cargarMapa(mapa);
 
@@ -227,9 +234,10 @@ static void jugar(Partida& p, Personaje grupo[], int cantidad) {
             int inicio = lugarInicial();
             if (inicio == SIN_ID) {
                 cout << "No hay lugares en el mundo. Usa el editor para crear alguno." << endl;
-                return;
+                estado = JUEGO_SALIR;
+            } else {
+                p.idLugarActual = inicio;
             }
-            p.idLugarActual = inicio;
             continue;
         }
 
@@ -265,62 +273,60 @@ static void jugar(Partida& p, Personaje grupo[], int cantidad) {
 
 
 
-static void nuevaPartida() {
+void nuevaPartida() {
     char nombre[25];
     leerTexto("\nNombre del jugador (vacio para cancelar): ", nombre, 25);
-    if (nombre[0] == '\0') return;
 
-    int inicio = lugarInicial();
-    if (inicio == SIN_ID) {
-        cout << "No hay lugares en el mundo. Usa el editor para crear alguno." << endl;
-        return;
+    if (nombre[0] != '\0') {
+        int inicio = lugarInicial();
+        if (inicio == SIN_ID) {
+            cout << "No hay lugares en el mundo. Usa el editor para crear alguno." << endl;
+        } else {
+            cout << "Empezar la aventura como " << nombre << "?  1. Si  0. No" << endl;
+            if (pedirOpcion(0, 1, 0) != 0) {
+                int id = crearNuevaPartida(nombre);     // de datos_iniciales: partida, heroes e inventario
+                if (id == -1) {
+                    cout << "No se pudo crear la partida." << endl;
+                } else {
+                    Partida p;
+                    Personaje grupo[TAM_GRUPO];
+                    int cantidad = cargarProgreso(id, p, grupo, TAM_GRUPO);
+                    registrarMenu(p.nombreJugador, "nueva partida", p.id);
+
+                    cout << "\nEs el dia del examen final. Hay que llegar a la UCB!" << endl;
+                    jugar(p, grupo, cantidad);
+                }
+            }
+        }
     }
-
-    cout << "Empezar la aventura como " << nombre << "?  1. Si  0. No" << endl;
-    if (pedirOpcion(0, 1, 0) == 0) return;
-
-    int id = crearNuevaPartida(nombre);     // de datos_iniciales: partida, heroes e inventario
-    if (id == -1) {
-        cout << "No se pudo crear la partida." << endl;
-        return;
-    }
-
-    Partida p;
-    Personaje grupo[TAM_GRUPO];
-    int cantidad = cargarProgreso(id, p, grupo, TAM_GRUPO);
-    registrar(p.nombreJugador, "nueva partida", p.id);
-
-    cout << "\nEs el dia del examen final. Hay que llegar a la UCB!" << endl;
-    jugar(p, grupo, cantidad);
 }
 
-static void cargarPartida() {
+void cargarPartida() {
     Partida p;
-    if (!elegirPartida("--- CARGAR PARTIDA ---", p)) return;
-
-    Personaje grupo[TAM_GRUPO];
-    int cantidad = listarPersonajesDePartida(p.id, grupo, TAM_GRUPO);
-    if (cantidad == 0) {
-        cout << "Esa partida no tiene grupo (archivo danado)." << endl;
-        return;
+    if (elegirPartida("--- CARGAR PARTIDA ---", p)) {
+        Personaje grupo[TAM_GRUPO];
+        int cantidad = listarPersonajesDePartida(p.id, grupo, TAM_GRUPO);
+        if (cantidad == 0) {
+            cout << "Esa partida no tiene grupo (archivo danado)." << endl;
+        } else {
+            registrarMenu(p.nombreJugador, "carga partida", p.id);
+            jugar(p, grupo, cantidad);
+        }
     }
-
-    registrar(p.nombreJugador, "carga partida", p.id);
-    jugar(p, grupo, cantidad);
 }
 
-static void borrarPartidaMenu() {
+void borrarPartidaMenu() {
     Partida p;
-    if (!elegirPartida("--- BORRAR PARTIDA ---", p)) return;
-
-    cout << "Borrar la partida de " << p.nombreJugador << "? No se puede deshacer.  1. Si  0. No" << endl;
-    if (pedirOpcion(0, 1, 0) == 0) return;
-
-    if (borrarPartida(p.id)) {
-        cout << "Partida borrada." << endl;
-        registrar(p.nombreJugador, "borra partida", p.id);
-    } else {
-        cout << "No se pudo borrar." << endl;
+    if (elegirPartida("--- BORRAR PARTIDA ---", p)) {
+        cout << "Borrar la partida de " << p.nombreJugador << "? No se puede deshacer.  1. Si  0. No" << endl;
+        if (pedirOpcion(0, 1, 0) != 0) {
+            if (borrarPartida(p.id)) {
+                cout << "Partida borrada." << endl;
+                registrarMenu(p.nombreJugador, "borra partida", p.id);
+            } else {
+                cout << "No se pudo borrar." << endl;
+            }
+        }
     }
 }
 
