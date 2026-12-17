@@ -5,57 +5,60 @@
 
 using namespace std;
 
+// Funciones que sirven para todas las structs.
+// El registro numero pos empieza en el byte pos * tamano.
+// dato es la struct vista como bytes, se llama con (char*)&miStruct
 
-
-// Cuantos registros hay = bytes del archivo / bytes de cada registro
 int contarRegistros(const char archivo[], int tamano) {
-    ifstream in(archivo, ios::binary | ios::ate);   // ate = empezar al final
-    if (!in) return 0;                              // el archivo no existe
-    int bytes = in.tellg();
-    return bytes / tamano;
+    int cantidad = 0;
+    ifstream in(archivo, ios::binary | ios::ate);   // ate: empieza al final del archivo
+    if (in) {
+        int bytes = in.tellg();
+        cantidad = bytes / tamano;
+    }
+    return cantidad;
 }
 
-// Agrega un registro al final del archivo (ios::app lo crea si no existe)
 void agregarRegistro(const char archivo[], char dato[], int tamano) {
-    ofstream out(archivo, ios::binary | ios::app);
+    ofstream out(archivo, ios::binary | ios::app);  // app: escribe al final y crea el archivo si no existe
     out.write(dato, tamano);
 }
 
-// Lee el registro que esta en la posicion 'pos'
 bool leerRegistro(const char archivo[], int pos, char dato[], int tamano) {
-    if (pos < 0 || pos >= contarRegistros(archivo, tamano)) return false;
-    ifstream in(archivo, ios::binary);
-    in.seekg(pos * tamano);
-    in.read(dato, tamano);
-    return true;
+    bool existe = pos >= 0 && pos < contarRegistros(archivo, tamano);
+    if (existe) {
+        ifstream in(archivo, ios::binary);
+        in.seekg(pos * tamano);
+        in.read(dato, tamano);
+    }
+    return existe;
 }
 
-// Reemplaza el registro que esta en la posicion 'pos'
 bool escribirRegistro(const char archivo[], int pos, char dato[], int tamano) {
-    if (pos < 0 || pos >= contarRegistros(archivo, tamano)) return false;
-    fstream f(archivo, ios::in | ios::out | ios::binary);   // sin trunc: no borra el resto
-    f.seekp(pos * tamano);
-    f.write(dato, tamano);
-    return true;
+    bool existe = pos >= 0 && pos < contarRegistros(archivo, tamano);
+    if (existe) {
+        fstream f(archivo, ios::in | ios::out | ios::binary);   // sin trunc para no borrar el resto
+        f.seekp(pos * tamano);
+        f.write(dato, tamano);
+    }
+    return existe;
 }
 
-// utilidades
-
+// Utilidades
 
 void copiarTexto(char destino[], int tam, const char origen[]) {
     int i = 0;
-    while (i < tam - 1 && origen[i] != '\0') {   // copiar letra por letra
+    while (i < tam - 1 && origen[i] != '\0') {
         destino[i] = origen[i];
         i++;
     }
-    while (i < tam) {                            // rellenar el resto con '\0'
+    while (i < tam) {
         destino[i] = '\0';
         i++;
     }
 }
 
 Fecha fechaActual() {
-    // Estas dos lineas se copian tal cual: piden la hora al sistema.
     time_t t = time(0);
     tm* ahora = localtime(&t);
 
@@ -66,18 +69,18 @@ Fecha fechaActual() {
     return f;
 }
 
+// Item
+// Las demas structs funcionan igual, solo cambia el archivo y el tipo.
 
-// ---------- Item ----------
 int crearItem(Item& it) {
-    it.id = contarRegistros(ARCH_ITEMS, sizeof(Item)) + 1;   // el siguiente id
+    it.id = contarRegistros(ARCH_ITEMS, sizeof(Item)) + 1;
     it.activo = true;
     agregarRegistro(ARCH_ITEMS, (char*)&it, sizeof(Item));
     return it.id;
 }
 
 bool leerItem(int id, Item& it) {
-    if (!leerRegistro(ARCH_ITEMS, id - 1, (char*)&it, sizeof(Item))) return false;
-    return it.activo;                                        // borrado = como si no existiera
+    return leerRegistro(ARCH_ITEMS, id - 1, (char*)&it, sizeof(Item)) && it.activo;
 }
 
 bool actualizarItem(const Item& it) {
@@ -86,9 +89,12 @@ bool actualizarItem(const Item& it) {
 
 bool borrarItem(int id) {
     Item it;
-    if (!leerItem(id, it)) return false;
-    it.activo = false;
-    return actualizarItem(it);
+    bool ok = leerItem(id, it);
+    if (ok) {
+        it.activo = false;
+        ok = actualizarItem(it);
+    }
+    return ok;
 }
 
 int listarItems(Item lista[], int maximo) {
@@ -105,7 +111,8 @@ int listarItems(Item lista[], int maximo) {
     return cantidad;
 }
 
-// ---------- Habilidad ----------
+// Habilidad
+
 int crearHabilidad(Habilidad& h) {
     h.id = contarRegistros(ARCH_HABILIDADES, sizeof(Habilidad)) + 1;
     h.activo = true;
@@ -114,8 +121,7 @@ int crearHabilidad(Habilidad& h) {
 }
 
 bool leerHabilidad(int id, Habilidad& h) {
-    if (!leerRegistro(ARCH_HABILIDADES, id - 1, (char*)&h, sizeof(Habilidad))) return false;
-    return h.activo;
+    return leerRegistro(ARCH_HABILIDADES, id - 1, (char*)&h, sizeof(Habilidad)) && h.activo;
 }
 
 bool actualizarHabilidad(const Habilidad& h) {
@@ -124,9 +130,12 @@ bool actualizarHabilidad(const Habilidad& h) {
 
 bool borrarHabilidad(int id) {
     Habilidad h;
-    if (!leerHabilidad(id, h)) return false;
-    h.activo = false;
-    return actualizarHabilidad(h);
+    bool ok = leerHabilidad(id, h);
+    if (ok) {
+        h.activo = false;
+        ok = actualizarHabilidad(h);
+    }
+    return ok;
 }
 
 int listarHabilidades(Habilidad lista[], int maximo) {
@@ -143,7 +152,8 @@ int listarHabilidades(Habilidad lista[], int maximo) {
     return cantidad;
 }
 
-// ---------- Enemigo ----------
+// Enemigo
+
 int crearEnemigo(Enemigo& e) {
     e.id = contarRegistros(ARCH_ENEMIGOS, sizeof(Enemigo)) + 1;
     e.activo = true;
@@ -152,8 +162,7 @@ int crearEnemigo(Enemigo& e) {
 }
 
 bool leerEnemigo(int id, Enemigo& e) {
-    if (!leerRegistro(ARCH_ENEMIGOS, id - 1, (char*)&e, sizeof(Enemigo))) return false;
-    return e.activo;
+    return leerRegistro(ARCH_ENEMIGOS, id - 1, (char*)&e, sizeof(Enemigo)) && e.activo;
 }
 
 bool actualizarEnemigo(const Enemigo& e) {
@@ -162,9 +171,12 @@ bool actualizarEnemigo(const Enemigo& e) {
 
 bool borrarEnemigo(int id) {
     Enemigo e;
-    if (!leerEnemigo(id, e)) return false;
-    e.activo = false;
-    return actualizarEnemigo(e);
+    bool ok = leerEnemigo(id, e);
+    if (ok) {
+        e.activo = false;
+        ok = actualizarEnemigo(e);
+    }
+    return ok;
 }
 
 int listarEnemigos(Enemigo lista[], int maximo) {
@@ -181,7 +193,8 @@ int listarEnemigos(Enemigo lista[], int maximo) {
     return cantidad;
 }
 
-// ---------- Lugar ----------
+// Lugar
+
 int crearLugar(Lugar& l) {
     l.id = contarRegistros(ARCH_LUGARES, sizeof(Lugar)) + 1;
     l.activo = true;
@@ -190,8 +203,7 @@ int crearLugar(Lugar& l) {
 }
 
 bool leerLugar(int id, Lugar& l) {
-    if (!leerRegistro(ARCH_LUGARES, id - 1, (char*)&l, sizeof(Lugar))) return false;
-    return l.activo;
+    return leerRegistro(ARCH_LUGARES, id - 1, (char*)&l, sizeof(Lugar)) && l.activo;
 }
 
 bool actualizarLugar(const Lugar& l) {
@@ -200,9 +212,12 @@ bool actualizarLugar(const Lugar& l) {
 
 bool borrarLugar(int id) {
     Lugar l;
-    if (!leerLugar(id, l)) return false;
-    l.activo = false;
-    return actualizarLugar(l);
+    bool ok = leerLugar(id, l);
+    if (ok) {
+        l.activo = false;
+        ok = actualizarLugar(l);
+    }
+    return ok;
 }
 
 int listarLugares(Lugar lista[], int maximo) {
@@ -219,7 +234,8 @@ int listarLugares(Lugar lista[], int maximo) {
     return cantidad;
 }
 
-// ---------- NPC ----------
+// NPC
+
 int crearNPC(NPC& n) {
     n.id = contarRegistros(ARCH_NPCS, sizeof(NPC)) + 1;
     n.activo = true;
@@ -228,8 +244,7 @@ int crearNPC(NPC& n) {
 }
 
 bool leerNPC(int id, NPC& n) {
-    if (!leerRegistro(ARCH_NPCS, id - 1, (char*)&n, sizeof(NPC))) return false;
-    return n.activo;
+    return leerRegistro(ARCH_NPCS, id - 1, (char*)&n, sizeof(NPC)) && n.activo;
 }
 
 bool actualizarNPC(const NPC& n) {
@@ -238,9 +253,12 @@ bool actualizarNPC(const NPC& n) {
 
 bool borrarNPC(int id) {
     NPC n;
-    if (!leerNPC(id, n)) return false;
-    n.activo = false;
-    return actualizarNPC(n);
+    bool ok = leerNPC(id, n);
+    if (ok) {
+        n.activo = false;
+        ok = actualizarNPC(n);
+    }
+    return ok;
 }
 
 int listarNPCs(NPC lista[], int maximo) {
@@ -271,7 +289,8 @@ int listarNPCsDeLugar(int idLugar, NPC lista[], int maximo) {
     return cantidad;
 }
 
-// ---------- Personaje ----------
+// Personaje
+
 int crearPersonaje(Personaje& p) {
     p.id = contarRegistros(ARCH_PERSONAJES, sizeof(Personaje)) + 1;
     p.activo = true;
@@ -280,8 +299,7 @@ int crearPersonaje(Personaje& p) {
 }
 
 bool leerPersonaje(int id, Personaje& p) {
-    if (!leerRegistro(ARCH_PERSONAJES, id - 1, (char*)&p, sizeof(Personaje))) return false;
-    return p.activo;
+    return leerRegistro(ARCH_PERSONAJES, id - 1, (char*)&p, sizeof(Personaje)) && p.activo;
 }
 
 bool actualizarPersonaje(const Personaje& p) {
@@ -290,9 +308,12 @@ bool actualizarPersonaje(const Personaje& p) {
 
 bool borrarPersonaje(int id) {
     Personaje p;
-    if (!leerPersonaje(id, p)) return false;
-    p.activo = false;
-    return actualizarPersonaje(p);
+    bool ok = leerPersonaje(id, p);
+    if (ok) {
+        p.activo = false;
+        ok = actualizarPersonaje(p);
+    }
+    return ok;
 }
 
 int listarPersonajes(Personaje lista[], int maximo) {
@@ -323,7 +344,8 @@ int listarPersonajesDePartida(int idPartida, Personaje grupo[], int maximo) {
     return cantidad;
 }
 
-// ---------- Partida ----------
+// Partida
+
 int crearPartida(Partida& p) {
     p.id = contarRegistros(ARCH_PARTIDAS, sizeof(Partida)) + 1;
     p.activo = true;
@@ -332,8 +354,7 @@ int crearPartida(Partida& p) {
 }
 
 bool leerPartida(int id, Partida& p) {
-    if (!leerRegistro(ARCH_PARTIDAS, id - 1, (char*)&p, sizeof(Partida))) return false;
-    return p.activo;
+    return leerRegistro(ARCH_PARTIDAS, id - 1, (char*)&p, sizeof(Partida)) && p.activo;
 }
 
 bool actualizarPartida(const Partida& p) {
@@ -342,23 +363,24 @@ bool actualizarPartida(const Partida& p) {
 
 bool borrarPartida(int id) {
     Partida p;
-    if (!leerPartida(id, p)) return false;
-    p.activo = false;
-    actualizarPartida(p);
+    bool ok = leerPartida(id, p);
+    if (ok) {
+        p.activo = false;
+        actualizarPartida(p);
 
-    // Sin partida no tiene sentido que queden su grupo ni su inventario:
-    // se recorren los personajes y se borran los de esta partida
-    int total = contarRegistros(ARCH_PERSONAJES, sizeof(Personaje));
-    for (int i = 0; i < total; i++) {
-        Personaje h;
-        leerRegistro(ARCH_PERSONAJES, i, (char*)&h, sizeof(Personaje));
-        if (h.activo && h.idPartida == id) {
-            h.activo = false;
-            escribirRegistro(ARCH_PERSONAJES, i, (char*)&h, sizeof(Personaje));
+        // tambien se borran los personajes de esta partida y su inventario
+        int total = contarRegistros(ARCH_PERSONAJES, sizeof(Personaje));
+        for (int i = 0; i < total; i++) {
+            Personaje h;
+            leerRegistro(ARCH_PERSONAJES, i, (char*)&h, sizeof(Personaje));
+            if (h.activo && h.idPartida == id) {
+                h.activo = false;
+                escribirRegistro(ARCH_PERSONAJES, i, (char*)&h, sizeof(Personaje));
+            }
         }
+        borrarInventarioDePartida(id);
     }
-    borrarInventarioDePartida(id);
-    return true;
+    return ok;
 }
 
 int listarPartidas(Partida lista[], int maximo) {
@@ -375,33 +397,46 @@ int listarPartidas(Partida lista[], int maximo) {
     return cantidad;
 }
 
-// INVENTARIO
+// Inventario
+// No tiene id, asi que se busca recorriendo el archivo.
+// Para "borrar" un item se deja la cantidad en 0.
 
-// Devuelve en que posicion esta el registro (idPartida, idItem), o -1 si no esta
+// devuelve la posicion del registro (idPartida, idItem) o -1 si no esta
 int posicionInventarioEnArchivo(int idPartida, int idItem) {
     int total = contarRegistros(ARCH_INVENTARIO, sizeof(Inventario));
-    for (int i = 0; i < total; i++) {
+    int pos = -1;
+    int i = 0;
+    while (i < total && pos == -1) {
         Inventario inv;
         leerRegistro(ARCH_INVENTARIO, i, (char*)&inv, sizeof(Inventario));
-        if (inv.idPartida == idPartida && inv.idItem == idItem) return i;
+        if (inv.idPartida == idPartida && inv.idItem == idItem) {
+            pos = i;
+        }
+        i++;
     }
-    return -1;
+    return pos;
 }
 
 bool leerInventario(int idPartida, int idItem, Inventario& inv) {
+    bool tiene = false;
     int pos = posicionInventarioEnArchivo(idPartida, idItem);
-    if (pos == -1) return false;
-    leerRegistro(ARCH_INVENTARIO, pos, (char*)&inv, sizeof(Inventario));
-    return inv.cantidad > 0;
+    if (pos != -1) {
+        leerRegistro(ARCH_INVENTARIO, pos, (char*)&inv, sizeof(Inventario));
+        tiene = inv.cantidad > 0;
+    }
+    return tiene;
 }
 
 bool guardarInventario(const Inventario& inv) {
+    bool ok;
     int pos = posicionInventarioEnArchivo(inv.idPartida, inv.idItem);
     if (pos == -1) {
-        agregarRegistro(ARCH_INVENTARIO, (char*)&inv, sizeof(Inventario));   // no existia: crear
-        return true;
+        agregarRegistro(ARCH_INVENTARIO, (char*)&inv, sizeof(Inventario));
+        ok = true;
+    } else {
+        ok = escribirRegistro(ARCH_INVENTARIO, pos, (char*)&inv, sizeof(Inventario));
     }
-    return escribirRegistro(ARCH_INVENTARIO, pos, (char*)&inv, sizeof(Inventario));   // ya existia: actualizar
+    return ok;
 }
 
 int listarInventarioDePartida(int idPartida, Inventario lista[], int maximo) {
@@ -429,17 +464,24 @@ void borrarInventarioDePartida(int idPartida) {
         }
     }
 }
-//GUARDAR Y CARGAR
+
+// Guardar y cargar una partida completa
+
 bool guardarProgreso(Partida& p, Personaje grupo[], int cantidad) {
     p.ultimoGuardado = fechaActual();
     bool ok = actualizarPartida(p);
     for (int i = 0; i < cantidad; i++) {
-        if (!actualizarPersonaje(grupo[i])) ok = false;
+        if (!actualizarPersonaje(grupo[i])) {
+            ok = false;
+        }
     }
     return ok;
 }
 
 int cargarProgreso(int idPartida, Partida& p, Personaje grupo[], int maximo) {
-    if (!leerPartida(idPartida, p)) return 0;
-    return listarPersonajesDePartida(idPartida, grupo, maximo);
+    int cantidad = 0;
+    if (leerPartida(idPartida, p)) {
+        cantidad = listarPersonajesDePartida(idPartida, grupo, maximo);
+    }
+    return cantidad;
 }

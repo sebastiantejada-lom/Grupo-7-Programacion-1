@@ -1,11 +1,9 @@
 #ifndef DATOS_INICIALES_H
 #define DATOS_INICIALES_H
 
-//  datos_iniciales.h 
-//  El mundo por defecto y la creacion de partidas nuevas.
-//
-//  Los ids se asignan solos en el orden en que se crean (1, 2, 3...),
-//  asi que en el mundo por defecto siempre son estos. 
+// Datos del mundo por defecto y creacion de partidas nuevas.
+// Los ids se asignan en el orden en que se crean (1, 2, 3...),
+// por eso estas constantes siempre valen lo mismo. Usarlas en vez de numeros.
 
 // Habilidades
 const int HAB_GRITO_CHOLITA = 1;
@@ -36,12 +34,11 @@ const int LUGAR_MINA_TIO      = 5;
 const int LUGAR_UCB           = 6;      // destino final
 
 // Carga habilidades, items, enemigos, lugares y NPCs por defecto.
-// Si ya estan cargados no hace nada, asi que se puede llamar siempre al iniciar el programa.
-// (Para volver a empezar de cero: borrar los .dat.)
+// Si ya estan cargados no hace nada.
 void cargarDatosIniciales();
 
-// Crea un slot nuevo: la partida en la Plaza Murillo con 20 monedas, los 3 heroes
-// y un inventario inicial. Devuelve el id de la partida (-1 si fallo).
+// Crea una partida nueva con sus 3 heroes y su inventario inicial.
+// Devuelve el id de la partida (-1 si fallo).
 int crearNuevaPartida(const char nombreJugador[]);
 
 #endif

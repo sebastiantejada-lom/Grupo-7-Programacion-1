@@ -1,10 +1,11 @@
 #ifndef ESTRUCTURAS_H
 #define ESTRUCTURAS_H
 
+// Las 9 estructuras del juego. Todos los modulos incluyen este archivo.
+// Los textos son char[] porque las structs se guardan tal cual en los archivos binarios.
+// Si se cambia un campo hay que borrar los .dat viejos.
 
-
-// Valor para "no apunta a nada": ranuras de habilidad vacias,
-// enemigo sin drop, NPC que no regala nada, hueco en idEnemigos[].
+// Valor para "no apunta a nada" (sin item, sin enemigo, ranura vacia, etc.)
 const int SIN_ID = -1;
 
 struct Fecha {

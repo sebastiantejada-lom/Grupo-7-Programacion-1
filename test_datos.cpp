@@ -1,27 +1,18 @@
-// ============================================================
-//  test_datos.cpp  -  pruebas del modulo de datos (Persona A)
-//
-//  El main solo tiene el menu. Cada prueba es una funcion aparte.
-//
-//  Compilar:  g++ -Wall -o test_datos test_datos.cpp archivos.cpp datos_iniciales.cpp
-//  ATENCION:  cada prueba VACIA los .dat de la carpeta actual.
-//             Correrlo en una carpeta de pruebas, no donde estan tus partidas.
-// ============================================================
+// Pruebas del modulo de datos. El main solo tiene el menu.
+// Compilar: g++ -Wall -o test_datos test_datos.cpp archivos.cpp datos_iniciales.cpp
+// Cada prueba vacia los .dat de la carpeta donde se ejecuta, usarlo en una carpeta de pruebas.
+
 #include <iostream>
 #include <fstream>
 
 #include "archivos.h"
 #include "datos_iniciales.h"
 
-
 using namespace std;
 
 int bien = 0;
 int mal = 0;
 
-// ---------- Funciones de apoyo ----------
-
-// Muestra [OK] o [FALLO] segun la condicion
 void comprobar(bool condicion, const char texto[]) {
     if (condicion) {
         bien++;
@@ -32,7 +23,7 @@ void comprobar(bool condicion, const char texto[]) {
     }
 }
 
-// Deja un archivo sin registros: abrir un ofstream (sin ios::app) lo vacia
+// abrir un ofstream sin ios::app vacia el archivo
 void vaciarArchivo(const char nombre[]) {
     ofstream archivo(nombre, ios::binary);
 }
@@ -48,16 +39,15 @@ void borrarTodosLosDat() {
     vaciarArchivo(ARCH_INVENTARIO);
 }
 
-// Dice si dos textos (char[]) son iguales, letra por letra
+// compara dos textos letra por letra
 bool mismoTexto(const char a[], const char b[]) {
     int i = 0;
     while (a[i] != '\0' && b[i] != '\0' && a[i] == b[i]) {
         i++;
     }
-    return a[i] == b[i];     // iguales solo si los dos terminan en el mismo lugar
+    return a[i] == b[i];
 }
 
-// Todas las pruebas empiezan igual: titulo, contadores en 0 y archivos vacios
 void iniciarPrueba(const char titulo[]) {
     cout << "\n== " << titulo << " ==" << endl;
     bien = 0;
@@ -65,21 +55,17 @@ void iniciarPrueba(const char titulo[]) {
     borrarTodosLosDat();
 }
 
-// Todas terminan igual: resumen y archivos vacios
 void terminarPrueba() {
     borrarTodosLosDat();
     cout << "Resultado: " << bien << " bien, " << mal << " fallaron." << endl;
 }
 
-// Lee una opcion del menu (un solo caracter). Si escriben una letra, no se cae.
 char pedirOpcion() {
-    char opcion = '0';              // si se acaba la entrada, sale del menu
+    char opcion = '0';      // si se acaba la entrada, sale del menu
     cout << "Opcion: ";
     cin >> opcion;
     return opcion;
 }
-
-// ---------- Las pruebas ----------
 
 void probarArchivosVacios() {
     iniciarPrueba("Archivos vacios");
@@ -176,8 +162,8 @@ void probarInventarioYCascada() {
     comprobar(listarInventarioDePartida(idP, items, MAX_REGISTROS) == 1, "queda 1 item");
 
     borrarPartida(idP);
-    comprobar(listarPersonajesDePartida(idP, grupo, MAX_REGISTROS) == 0, "cascada: se borraron sus personajes");
-    comprobar(listarInventarioDePartida(idP, items, MAX_REGISTROS) == 0, "cascada: se borro su inventario");
+    comprobar(listarPersonajesDePartida(idP, grupo, MAX_REGISTROS) == 0, "se borraron sus personajes");
+    comprobar(listarInventarioDePartida(idP, items, MAX_REGISTROS) == 0, "se borro su inventario");
     comprobar(listarPersonajesDePartida(idQ, grupo, MAX_REGISTROS) == 1, "la partida 2 conserva su personaje");
     comprobar(listarInventarioDePartida(idQ, items, MAX_REGISTROS) == 1, "la partida 2 conserva su inventario");
 
@@ -202,7 +188,7 @@ void probarMundo() {
 
     cargarDatosIniciales();
     comprobar(listarEnemigos(enemigos, MAX_REGISTROS) == 6 && listarLugares(lugares, MAX_REGISTROS) == 6,
-              "cargar dos veces NO duplica");
+              "cargar dos veces no duplica");
 
     Item it;
     Enemigo e;
@@ -267,14 +253,12 @@ void probarTodo() {
     probarNuevaPartida();
 }
 
-// ---------- main: solo el menu ----------
-
 int main() {
     char opcion;
 
     do {
         cout << "\n===== PRUEBAS DEL MODULO DE DATOS =====" << endl;
-        cout << "(Cada prueba VACIA los .dat de esta carpeta)" << endl;
+        cout << "(Cada prueba vacia los .dat de esta carpeta)" << endl;
         cout << "1. Archivos vacios" << endl;
         cout << "2. CRUD de Partida" << endl;
         cout << "3. Inventario y borrado en cascada" << endl;
@@ -284,15 +268,22 @@ int main() {
         cout << "0. Salir" << endl;
         opcion = pedirOpcion();
 
-        switch (opcion) {
-            case '1': probarArchivosVacios();     break;
-            case '2': probarCrud();               break;
-            case '3': probarInventarioYCascada(); break;
-            case '4': probarMundo();              break;
-            case '5': probarNuevaPartida();       break;
-            case '6': probarTodo();               break;
-            case '0': cout << "Chau!" << endl;    break;
-            default:  cout << "Opcion invalida" << endl;
+        if (opcion == '1') {
+            probarArchivosVacios();
+        } else if (opcion == '2') {
+            probarCrud();
+        } else if (opcion == '3') {
+            probarInventarioYCascada();
+        } else if (opcion == '4') {
+            probarMundo();
+        } else if (opcion == '5') {
+            probarNuevaPartida();
+        } else if (opcion == '6') {
+            probarTodo();
+        } else if (opcion == '0') {
+            cout << "Chau!" << endl;
+        } else {
+            cout << "Opcion invalida" << endl;
         }
     } while (opcion != '0');
 
