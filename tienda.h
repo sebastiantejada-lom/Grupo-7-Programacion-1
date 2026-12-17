@@ -3,7 +3,7 @@
 
 #include "estructuras.h"
 
-// tienda.h - la tienda de Dona Remedios
+// tienda.h - la tienda de Dona Remedios (Persona D)
 //
 // Tipos de item:
 //   CURA_HP, CURA_PP, BUFF -> van a la mochila y se usan en combate

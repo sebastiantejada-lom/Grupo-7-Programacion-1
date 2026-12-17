@@ -23,19 +23,24 @@ void agregarProducto(const char nombre[], const char efecto[], int valor, int pr
 void cargarItemsTienda() {
     Item items[MAX_REGISTROS];
     int n = listarItems(items, MAX_REGISTROS);
+
+    bool yaEstan = false;
     for (int i = 0; i < n; i++) {
-        if (strcmp(items[i].nombre, "Tucumana") == 0) return;   // ya estan
+        if (strcmp(items[i].nombre, "Tucumana") == 0) yaEstan = true;
     }
-    //               nombre               efecto     valor precio
-    agregarProducto("Tucumana",          "CURA_HP",   20,   7);
-    agregarProducto("Chairo paceño",     "CURA_HP",   45,  15);
-    agregarProducto("Silpancho",         "CURA_HP",   80,  28);
-    agregarProducto("Mocochinchi",       "CURA_PP",   10,   4);
-    agregarProducto("Charque",           "BUFF",       5,   8);
-    agregarProducto("Chicote",           "ARMA",       3,  30);
-    agregarProducto("Honda andina",      "ARMA",       5,  50);
-    agregarProducto("Poncho rojo",       "ARMADURA",   2,  25);
-    agregarProducto("Guardatojo minero", "ARMADURA",   4,  45);
+
+    if (!yaEstan) {
+        //               nombre               efecto     valor precio
+        agregarProducto("Tucumana",          "CURA_HP",   20,   7);
+        agregarProducto("Chairo paceño",     "CURA_HP",   45,  15);
+        agregarProducto("Silpancho",         "CURA_HP",   80,  28);
+        agregarProducto("Mocochinchi",       "CURA_PP",   10,   4);
+        agregarProducto("Charque",           "BUFF",       5,   8);
+        agregarProducto("Chicote",           "ARMA",       3,  30);
+        agregarProducto("Honda andina",      "ARMA",       5,  50);
+        agregarProducto("Poncho rojo",       "ARMADURA",   2,  25);
+        agregarProducto("Guardatojo minero", "ARMADURA",   4,  45);
+    }
 }
 
 // true si el item se equipa en vez de ir a la mochila
@@ -75,29 +80,28 @@ void mostrarCarrito(LineaInventario carrito[], int n) {
 void agregarAlCarrito(LineaInventario carrito[], int& n) {
     if (n == MAX_CARRITO) {
         cout << "El carrito esta lleno." << endl;
-        return;
+    } else {
+        Item items[MAX_REGISTROS];
+        int total = listarItems(items, MAX_REGISTROS);
+
+        cout << "\nQue vas a llevar, caserito?" << endl;
+        for (int i = 0; i < total; i++) {
+            cout << i + 1 << ". ";
+            mostrarProducto(items[i]);
+        }
+        cout << "0. Volver" << endl;
+
+        int op = leerEntero(0, total);
+        if (op != 0) {
+            cout << "Cuantos? (0 a 9)" << endl;
+            int cantidad = leerEntero(0, 9);
+            if (cantidad != 0) {
+                carrito[n].item = items[op - 1];
+                carrito[n].cantidad = cantidad;
+                n++;
+            }
+        }
     }
-
-    Item items[MAX_REGISTROS];
-    int total = listarItems(items, MAX_REGISTROS);
-
-    cout << "\nQue vas a llevar, caserito?" << endl;
-    for (int i = 0; i < total; i++) {
-        cout << i + 1 << ". ";
-        mostrarProducto(items[i]);
-    }
-    cout << "0. Volver" << endl;
-
-    int op = leerEntero(0, total);
-    if (op == 0) return;
-
-    cout << "Cuantos? (0 a 9)" << endl;
-    int cantidad = leerEntero(0, 9);
-    if (cantidad == 0) return;
-
-    carrito[n].item = items[op - 1];
-    carrito[n].cantidad = cantidad;
-    n++;
 }
 
 // ---------- Compra ----------
@@ -119,21 +123,10 @@ void equipar(Item it, Personaje grupo[], int cantidadGrupo) {
     actualizarPersonaje(grupo[quien]);
 }
 
-// Crea un archivo individual por cada compra: recibo_<jugador>_<contador>.txt
+// Agrega la compra al final de recibos.txt
 void escribirRecibo(Partida p, LineaInventario carrito[], int n) {
     Fecha f = fechaActual();
-    char nombreArchivo[100];
-    int correlativo = 1;
-
-    while (true) {
-        snprintf(nombreArchivo, sizeof(nombreArchivo), "recibo_%s_%02d.txt",
-                 p.nombreJugador, correlativo);
-        ifstream prueba(nombreArchivo);
-        if (!prueba.good()) break; // usa el primer nombre disponible
-        correlativo++;
-    }
-
-    ofstream out(nombreArchivo);
+    ofstream out("recibos.txt", ios::app);
     out << "===== TIENDA DONA REMEDIOS =====" << endl;
     out << "Fecha: " << f.dia << "/" << f.mes << "/" << f.anio << endl;
     out << "Cliente: " << p.nombreJugador << endl;
@@ -148,35 +141,39 @@ void escribirRecibo(Partida p, LineaInventario carrito[], int n) {
 
 // Devuelve true si se hizo la compra
 bool pagar(Partida& p, Personaje grupo[], int cantidadGrupo, LineaInventario carrito[], int n) {
+    bool comprado = false;
+
     if (n == 0) {
         cout << "El carrito esta vacio." << endl;
-        return false;
-    }
-    mostrarCarrito(carrito, n);
-    int total = totalCarrito(carrito, n);
-    if (total > p.monedas) {
-        cout << "No te alcanza, tienes " << p.monedas << " Bs." << endl;
-        return false;
-    }
-    cout << "1. Confirmar  0. Cancelar" << endl;
-    if (leerEntero(0, 1) == 0) return false;
+    } else {
+        mostrarCarrito(carrito, n);
+        int total = totalCarrito(carrito, n);
 
-    p.monedas = p.monedas - total;
-    actualizarPartida(p);
-
-    for (int i = 0; i < n; i++) {
-        if (esEquipo(carrito[i].item)) {
-            for (int j = 0; j < carrito[i].cantidad; j++) {
-                equipar(carrito[i].item, grupo, cantidadGrupo);
-            }
+        if (total > p.monedas) {
+            cout << "No te alcanza, tienes " << p.monedas << " Bs." << endl;
         } else {
-            agregarItem(p.id, carrito[i].item.id, carrito[i].cantidad);
+            cout << "1. Confirmar  0. Cancelar" << endl;
+            if (leerEntero(0, 1) == 1) {
+                p.monedas = p.monedas - total;
+                actualizarPartida(p);
+
+                for (int i = 0; i < n; i++) {
+                    if (esEquipo(carrito[i].item)) {
+                        for (int j = 0; j < carrito[i].cantidad; j++) {
+                            equipar(carrito[i].item, grupo, cantidadGrupo);
+                        }
+                    } else {
+                        agregarItem(p.id, carrito[i].item.id, carrito[i].cantidad);
+                    }
+                }
+
+                escribirRecibo(p, carrito, n);
+                cout << "Gracias caserito! Tu recibo esta en recibos.txt" << endl;
+                comprado = true;
+            }
         }
     }
-
-   escribirRecibo(p, carrito, n);
-    cout << "Gracias caserito! Se genero un recibo individual para esta compra." << endl;
-    return true;
+    return comprado;
 }
 
 void abrirTienda(Partida& p, Personaje grupo[], int cantidadGrupo) {
